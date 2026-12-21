@@ -103,21 +103,6 @@ NODES = [
          citations=[(D3, "投资避险观点与风险承受能力评估")],
          extra={"meaning": "黄金"}),
 
-    card("term-inheritance", "term", "传承",
-         "讲者自称持有的秘传内容，明确表示绝不将其上传至 AI 数据库。",
-         body="理由：认为 AI 会把生命分三六九等、否定个体价值，『哪怕烂在坟里都不可能上传』；并称真正有东西的大师都不会上传。第三场直播还提到已准备多期『传承』主题内容大纲，计划在 YouTube 发布。",
-         boundary="讲者自述，内容未公开、未核实。",
-         importance=4, aliases=["传承"], tags=["术语", "AI伦理", "直播语料"],
-         citations=[(D1, "AI伦理担忧与文化传承边界"), (D2, "账号运营现状与YouTube规划")]),
-
-    card("term-hardship-fee", "term", "辛苦费",
-         "讲者批运/批算服务的收费名目，约 100 元。",
-         body="讲者称事先声明要收辛苦费，但实际仅 5 至 6 人支付，其余多为无偿获取；称自己还垫资处理相关事务，对未收到 100 元辛苦费表示失望。",
-         boundary="收费与服务内容来自讲者自述，未核实。",
-         importance=2, aliases=["辛苦费"], tags=["术语", "服务", "定价"],
-         citations=[(D1, "运势服务反馈与辛苦费争议")],
-         extra={"price": "100元"}),
-
     # ---------------- 观点 / 主张 ----------------
     card("claim-financing-is-borrowing", "claim", "融资就是借",
          "讲者反复强调：融资就是借，钱都是借出来的，只是给了一个由头。",
@@ -491,29 +476,13 @@ NODES = [
          citations=[(D2, "科技股与金融市场观察")]),
 
     # ---------------- 服务 / 产品 ----------------
-    card("service-fortune-telling", "service", "运势批算服务（辛苦费 100 元）",
-         "讲者提供运势批算/批运服务，事先声明收取辛苦费；实际仅 5-6 人支付，其余多为无偿获取，讲者称还垫资处理相关事务。",
-         body="讲者对未收到 100 元辛苦费表示失望，并在直播中提及有观众未付费。",
-         boundary="服务内容、效果与收费合规性未核实。",
-         importance=3, aliases=["批运", "批算", "看运势"], tags=["服务", "命理", "定价"],
-         citations=[(D1, "运势服务反馈与辛苦费争议")],
-         extra={"price": "100元", "paid_users": "约5-6人"}),
-
     card("service-docs", "service", "电子档与实体书（电子档 520 元）",
          "讲者称电子档已产出，定价 520 元；实体书由国外学校通过国际物流寄出，周期较长。",
          body="属于其内容产品线；直播间有观众被指未支付费用。",
          boundary="产品内容、版权与交付方式未核实。",
          importance=2, aliases=["电子档", "实体书"], tags=["服务", "内容产品", "定价"],
-         citations=[(D1, "运势服务反馈与辛苦费争议")],
+         citations=[(D1, "内容产品与交付争议")],
          extra={"price": "520元", "shipping": "实体书国际物流"}),
-
-    card("service-civil-servant-fortune", "service", "公务员看运势收费翻倍",
-         "讲者称公务员看运势要说『大波』，收费 double，因其『甘愿在那个体系里面』。",
-         body="认为体制内人群『吃烂还烂』，故提高收费标准。",
-         boundary="差异化定价说法；原文含义与合规性未核实。",
-         importance=2, aliases=["公务员看运势", "大波"], tags=["服务", "定价"],
-         citations=[(D3, "服务定价与收费说明")],
-         extra={"surcharge": "2倍"}),
 
     # ---------------- 2026-12-10 直播答疑 ----------------
     card("claim-reading-cognition", "claim", "读书与认知：经济学必读、法律建基础",
@@ -760,7 +729,7 @@ NODES = [
 # 讲者 → 卡片
 _ASSERT_D1 = [
     "livestream-worldview", "term-server", "term-sakura-eagle",
-    "term-inheritance", "term-hardship-fee", "claim-financing-is-borrowing",
+    "claim-financing-is-borrowing",
     "claim-selling-courses-dead", "claim-macro-vs-a-share", "claim-financial-literacy",
     "claim-sales-career", "claim-ai-short-drama-overseas", "claim-ai-games-bad",
     "claim-craftsman-mode", "claim-sme-core", "claim-tax-gross", "claim-exchange-rate-credit",
@@ -768,7 +737,7 @@ _ASSERT_D1 = [
     "claim-school-accreditation", "practice-incense-overhead", "practice-worship-any-deity",
     "practice-home-altar", "practice-fate-individual", "practice-lidong-timing",
     "practice-financing-fame", "practice-failure-attribution", "practice-no-ai-upload",
-    "service-fortune-telling", "service-docs",
+    "service-docs",
 ]
 _ASSERT_D2 = [
     "term-sakura-eagle", "term-yellow-fish", "claim-crypto-no-credit", "claim-global-debt",
@@ -778,8 +747,8 @@ _ASSERT_D2 = [
     "claim-nasdaq-risks", "claim-oil-gold", "pred-currency-credit-decline",
     "pred-horse-goat-years", "pred-tech-crash", "pred-aliens-contact",
     "practice-chongxi-cash", "practice-carry-cash", "practice-risk-tolerance-test",
-    "practice-oil-cost-inflation", "practice-no-all-in", "service-fortune-telling",
-    "service-docs", "service-civil-servant-fortune",
+    "practice-oil-cost-inflation", "practice-no-all-in",
+    "service-docs",
 ]
 _ASSERT_D3 = [
     "term-server", "term-yellow-fish",
@@ -787,7 +756,7 @@ _ASSERT_D3 = [
     "claim-nasdaq-risks", "claim-oil-gold", "pred-local-finance-crash",
     "pred-horse-goat-years", "pred-tech-crash", "pred-aliens-contact", "pred-four-yuan",
     "practice-risk-tolerance-test", "practice-oil-cost-inflation",
-    "practice-family-finance-talk", "service-civil-servant-fortune",
+    "practice-family-finance-talk",
 ]
 _ASSERT_D4 = [
     "claim-reading-cognition", "claim-group-psychology", "claim-obedience-test",
@@ -820,9 +789,7 @@ for slug in _ASSERT_D4:
 
 # 人物 → 服务（提供）
 EDGES += [
-    ("person-yuan-tiangang", "service-fortune-telling", "offers", ""),
     ("person-yuan-tiangang", "service-docs", "offers", ""),
-    ("person-yuan-tiangang", "service-civil-servant-fortune", "offers", ""),
 ]
 
 # 人物 → 预测
@@ -841,7 +808,6 @@ EDGES += [
     ("livestream-worldview", "claim-money-is-debt", "related", ""),
     ("livestream-worldview", "claim-sme-core", "related", ""),
     ("livestream-worldview", "claim-ai-physicalization", "related", ""),
-    ("livestream-worldview", "term-inheritance", "related", ""),
     ("livestream-worldview", "term-server", "related", ""),
 
     # 债务/货币线
@@ -885,8 +851,6 @@ EDGES += [
     ("claim-information-gap", "claim-history-repeat", "related", ""),
 
     # 服务与术语
-    ("service-fortune-telling", "term-hardship-fee", "related", ""),
-    ("service-civil-servant-fortune", "service-fortune-telling", "related", "差异化定价"),
 
     # 预测与做法
     ("pred-local-finance-crash", "practice-family-finance-talk", "related", ""),
@@ -913,7 +877,6 @@ EDGES += [
     ("claim-accept-mediocrity-or-risk", "practice-risk-tolerance-test", "related", "风险承受与选择"),
     ("claim-service-love-economy", "claim-demand-weak", "related", "经济下行与服务业"),
     ("practice-delivery-format", "service-docs", "related", "内容产品交付"),
-    ("practice-delivery-format", "service-fortune-telling", "related", "运势交付"),
     ("claim-fleeting-fortune-not-full-script", "practice-fate-individual", "related", "流年与个体运势"),
     ("claim-family-fortune-affects-career", "claim-fleeting-fortune-not-full-script", "related", ""),
     ("claim-prevention-lowers-loss", "claim-fortune-energy-limit", "related", ""),

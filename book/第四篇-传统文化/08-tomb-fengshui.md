@@ -3,7 +3,7 @@ book: 开悟
 part_slug: traditional-culture
 part: 传统文化
 part_order: 4
-chapter: 9
+chapter: 8
 slug: tomb-fengshui
 title: 墓地风水：三不可改与五不祥
 cards:

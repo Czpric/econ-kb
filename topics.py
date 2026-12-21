@@ -317,9 +317,9 @@ TOPICS = [
     dict(
         slug="traditional-culture",
         title="传统文化",
-        subtitle="祈福敬神 · 运势时间 · 流年家宅 · 命理误区 · 传承服务",
-        description="讲者的民俗与命理实践：祈福敬神、运势与节气、流年家宅、命理方法论与误区、AI 预测与排盘、冲喜与现金习俗、『传承』与命理收费、祭祀与恐惧，以及第二批截图中的墓地风水。",
-        logic="祈福规范 → 运势与时间 → 流年家宅 → 命理误区 → AI预测 → 冲喜现金 → 传承服务 → 祭祀、恐惧与信仰 → 墓地风水",
+        subtitle="祈福敬神 · 运势时间 · 流年家宅 · 命理误区 · 祭祀墓地",
+        description="讲者的民俗与命理实践：祈福敬神、运势与节气、流年家宅、命理方法论与误区、AI 预测与排盘、冲喜与现金习俗、祭祀与恐惧，以及第二批截图中的墓地风水。",
+        logic="祈福规范 → 运势与时间 → 流年家宅 → 命理误区 → AI预测 → 冲喜现金 → 祭祀、恐惧与信仰 → 墓地风水",
         sections=[
             dict(
                 title="祈福与敬神：上香、拜神、家中神位",
@@ -375,16 +375,6 @@ TOPICS = [
                 cards=[
                     "practice-chongxi-cash",
                     "practice-carry-cash",
-                ],
-            ),
-            dict(
-                title="传承与命理服务",
-                summary="讲者自称的传承，与围绕命理形成的收费服务。",
-                cards=[
-                    "term-inheritance",
-                    "term-hardship-fee",
-                    "service-fortune-telling",
-                    "service-civil-servant-fortune",
                 ],
             ),
             dict(

@@ -3,7 +3,7 @@ book: 开悟
 part_slug: traditional-culture
 part: 传统文化
 part_order: 4
-chapter: 8
+chapter: 7
 slug: sacrifice-fear-faith
 title: 祭祀、恐惧与信仰
 cards:

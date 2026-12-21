@@ -11,7 +11,7 @@ cards:
   - claim-health-product
   - practice-delivery-format
 sources:
-  - 袁天罡K直播谈经济常识与AI短剧创业（AI纪要） · 运势服务反馈与辛苦费争议
+  - 袁天罡K直播谈经济常识与AI短剧创业（AI纪要） · 内容产品与交付争议
   - 袁天罡K直播谈债务本质与YouTube规划（AI纪要） · 健康产品讨论与信息差认知
   - 袁天罡K直播答疑：赴日发展、AI预测与运势服务（AI纪要） · 健身保养与年龄相关的身体变化
 ---

@@ -11,7 +11,7 @@
 
 全书整理为《开悟》，四个主题作为四篇、共 23 章，按书籍式章节展开；原始资料卡片退到独立附录。当前为 **SQLite + FTS5** 单文件库，网站为 **GitHub Pages** 静态站。
 
-最近更新：2026-12-10 直播答疑，新增 34 张卡；2026-12-21 纠正人物身份（主播袁天罡K，黄老板=黄仁勋）。当前共 98 张卡、181 条关系、6 个出处、23 个章节。
+最近更新：2026-12-10 直播答疑，新增 34 张卡；2026-12-21 纠正人物身份（主播袁天罡K，黄老板=黄仁勋），并加入袁天罡K手写笔记 7 页。当前共 137 张卡、211 条关系、7 个出处、29 个章节。
 
 ## 快速开始
 
@@ -37,6 +37,7 @@ cd docs && python3 -m http.server 8080
 |---|---|
 | `schema.sql` | 表结构、约束、FTS5 触发器 |
 | `knowledge_livestream.py` | 全部语料（98 张卡、181 条关系、6 个出处） |
+| `knowledge_notes.py` | 手写笔记卡片（39 张卡、1 个出处） |
 | `topics.py` | 四个主题的章节、导语、阅读逻辑与卡片顺序 |
 | `build.py` | 删库重建并校验每张卡都归入主题 |
 | `kb.py` | 查询 CLI |
@@ -60,7 +61,7 @@ cd docs && python3 -m http.server 8080
 
 ## 知识入库
 
-1. 卡片追加到 `knowledge_livestream.py` 的 `NODES`，关系追加到 `EDGES`，出处追加到 `SOURCES`。
+1. 直播卡片追加到 `knowledge_livestream.py`；手写笔记卡片追加到 `knowledge_notes.py`；关系追加到各自的 `EDGES`，出处追加到各自的 `SOURCES`。
 2. 在 `topics.py` 中把卡片 slug 放进对应主题的章节 `cards` 列表（每张卡只能放一处）。
 3. 书稿章节写在 `book/<篇>/` 下，按 `01-<slug>.md` 命名；front matter 要含 `part_slug`、`part`、`part_order`、`chapter`、`slug`、`title`、`cards`、`sources`。
 4. 执行：

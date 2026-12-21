@@ -11,11 +11,12 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from knowledge_livestream import NODES as LIVE_NODES, SOURCES as LIVE_SOURCES, EDGES as LIVE_EDGES  # noqa: E402
+from knowledge_notes import NODES as NOTE_NODES, SOURCES as NOTE_SOURCES, EDGES as NOTE_EDGES  # noqa: E402
 from topics import TOPICS  # noqa: E402
 
-SOURCES = LIVE_SOURCES
-NODES = LIVE_NODES
-EDGES = LIVE_EDGES
+SOURCES = {**LIVE_SOURCES, **NOTE_SOURCES}
+NODES = LIVE_NODES + NOTE_NODES
+EDGES = LIVE_EDGES + NOTE_EDGES
 
 DB_PATH = HERE / "econ_kb.db"
 SCHEMA_PATH = HERE / "schema.sql"

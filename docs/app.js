@@ -23,8 +23,16 @@
   };
 
   const state = { q: '', appendixPart: '', appendixChapter: '' };
-  let DATA = null;
+  let DATA = { meta: null, book: null, nodes: [], edges: [] };
   let lastListHash = '#/';
+  let routeSeq = 0;
+  let searchRequestId = 0;
+  let libraryLoaded = false;
+  let libraryPromise = null;
+  let searchIndexLoaded = false;
+  let searchIndexPromise = null;
+  const chapterBodyCache = new Map();
+  const chapterBodyPromises = new Map();
 
   const bySlug = new Map();
   const outMap = new Map();
@@ -33,7 +41,6 @@
   const chapterBySlug = new Map();
   const nodeChapterMap = new Map();
   const nodeOrder = new Map();
-  const topicCardCount = new Map();
   const flatChapters = [];
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -68,6 +75,68 @@
     if (window.scrollY) window.scrollTo(0, 0);
   }
 
+  async function fetchJSON(url) {
+    const res = await fetch(url, { cache: 'default' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  }
+
+  function ensureLibrary() {
+    if (libraryLoaded) return Promise.resolve();
+    if (!libraryPromise) {
+      libraryPromise = fetchJSON('./data/library.json').then((data) => {
+        DATA.nodes = data.nodes || [];
+        DATA.edges = data.edges || [];
+        indexLibrary();
+        libraryLoaded = true;
+      }).catch((err) => {
+        libraryPromise = null;
+        throw err;
+      });
+    }
+    return libraryPromise;
+  }
+
+  function ensureSearchIndex() {
+    if (searchIndexLoaded) return Promise.resolve();
+    if (!searchIndexPromise) {
+      searchIndexPromise = fetchJSON('./data/search-index.json').then((data) => {
+        for (const entry of data.chapters || []) {
+          const info = chapterBySlug.get(entry.slug);
+          if (info) info.chapter._search = String(entry.text || '').toLowerCase();
+        }
+        searchIndexLoaded = true;
+      }).catch((err) => {
+        searchIndexPromise = null;
+        throw err;
+      });
+    }
+    return searchIndexPromise;
+  }
+
+  function loadChapterBody(slug) {
+    if (chapterBodyCache.has(slug)) return Promise.resolve(chapterBodyCache.get(slug));
+    if (chapterBodyPromises.has(slug)) return chapterBodyPromises.get(slug);
+    const promise = fetchJSON(`./data/chapters/${encodeURIComponent(slug)}.json`)
+      .then((data) => {
+        const body = data.body_html || '';
+        chapterBodyCache.set(slug, body);
+        chapterBodyPromises.delete(slug);
+        return body;
+      })
+      .catch((err) => {
+        chapterBodyPromises.delete(slug);
+        throw err;
+      });
+    chapterBodyPromises.set(slug, promise);
+    return promise;
+  }
+
+  function prefetchChapter(slug) {
+    if (!slug || chapterBodyCache.has(slug)) return;
+    loadChapterBody(slug).catch(() => {});
+  }
+
   function setupTheme() {
     const saved = localStorage.getItem('econ-kb-theme');
     const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -79,8 +148,27 @@
     });
   }
 
-  function indexData() {
-    for (const t of DATA.topics || []) topicCardCount.set(t.slug, t.count || 0);
+  function indexBook() {
+    let order = 0;
+    for (const part of DATA.book.parts) {
+      const uniqueCards = new Set();
+      partBySlug.set(part.slug, part);
+      for (const chapter of part.chapters) {
+        chapter._search = '';
+        chapter._part = part;
+        chapterBySlug.set(chapter.slug, { chapter, part });
+        flatChapters.push({ part, chapter });
+        for (const cardSlug of chapter.cards || []) {
+          uniqueCards.add(cardSlug);
+          if (!nodeOrder.has(cardSlug)) nodeOrder.set(cardSlug, order++);
+          nodeChapterMap.set(cardSlug, { part, chapter });
+        }
+      }
+      part._cardCount = uniqueCards.size;
+    }
+  }
+
+  function indexLibrary() {
     for (const n of DATA.nodes) {
       n.aliases = n.aliases || [];
       n.tags = n.tags || [];
@@ -99,21 +187,6 @@
       if (!inMap.has(e.dst)) inMap.set(e.dst, []);
       outMap.get(e.src).push(e);
       inMap.get(e.dst).push(e);
-    }
-    let order = 0;
-    for (const part of DATA.book.parts) {
-      part._cardCount = topicCardCount.get(part.slug) || 0;
-      partBySlug.set(part.slug, part);
-      for (const chapter of part.chapters) {
-        chapter._search = (chapter.search_text || '').toLowerCase();
-        chapter._part = part;
-        chapterBySlug.set(chapter.slug, { chapter, part });
-        flatChapters.push({ part, chapter });
-        for (const cardSlug of chapter.cards || []) {
-          if (!nodeOrder.has(cardSlug)) nodeOrder.set(cardSlug, order++);
-          nodeChapterMap.set(cardSlug, { part, chapter });
-        }
-      }
     }
   }
 
@@ -205,19 +278,14 @@
     resetScroll();
   }
 
-  function showChapter(slug) {
-    const entry = chapterBySlug.get(slug);
-    if (!entry) { showHome(); return; }
+  function chapterShellHTML(entry, prev, next, bodyHtml) {
     const { chapter, part } = entry;
-    const index = flatChapters.findIndex((x) => x.chapter.slug === slug);
-    const prev = index > 0 ? flatChapters[index - 1] : null;
-    const next = index >= 0 && index < flatChapters.length - 1 ? flatChapters[index + 1] : null;
-    els.chapterView.innerHTML = `
+    return `
       <a class="back-link" href="#/part/${encodeURIComponent(part.slug)}">← 第 ${part.order} 篇 · ${esc(part.title)}</a>
       <p class="chapter-kicker">第 ${part.order} 篇 · 第 ${chapter.number} 章</p>
       <h1 class="chapter-title">${esc(chapter.title)}</h1>
       <div class="chapter-rule"></div>
-      <article class="book-body">${chapter.body_html}</article>
+      <article class="book-body">${bodyHtml}</article>
       <nav class="chapter-nav" aria-label="章节导航">
         ${prev ? `<a class="prev" href="#/chapter/${encodeURIComponent(prev.chapter.slug)}">
           <span class="nav-label">上一章</span>
@@ -228,6 +296,16 @@
           <span class="nav-title">${esc(next.chapter.title)}</span>
         </a>` : '<span class="nav-empty"></span>'}
       </nav>`;
+  }
+
+  async function showChapter(slug, seq) {
+    const entry = chapterBySlug.get(slug);
+    if (!entry) { showHome(); return; }
+    const { chapter, part } = entry;
+    const index = flatChapters.findIndex((x) => x.chapter.slug === slug);
+    const prev = index > 0 ? flatChapters[index - 1] : null;
+    const next = index >= 0 && index < flatChapters.length - 1 ? flatChapters[index + 1] : null;
+    els.chapterView.innerHTML = chapterShellHTML(entry, prev, next, '<p class="empty">正在加载章节…</p>');
     els.homeView.hidden = true;
     els.partView.hidden = true;
     els.chapterView.hidden = false;
@@ -236,6 +314,20 @@
     lastListHash = `#/chapter/${chapter.slug}`;
     document.title = `${chapter.title} · 开悟`;
     resetScroll();
+    let body;
+    try {
+      body = await loadChapterBody(slug);
+    } catch (err) {
+      if (seq !== undefined && seq !== routeSeq) return;
+      const bodyEl = $('.book-body', els.chapterView);
+      if (bodyEl) bodyEl.innerHTML = `<p class="empty">章节加载失败：${esc(err.message)}</p>`;
+      return;
+    }
+    if (seq !== undefined && seq !== routeSeq) return;
+    const bodyEl = $('.book-body', els.chapterView);
+    if (bodyEl) bodyEl.innerHTML = body;
+    if (prev) prefetchChapter(prev.chapter.slug);
+    if (next) prefetchChapter(next.chapter.slug);
   }
 
   function outlineCardHTML(n, numberLabel, showChapter) {
@@ -325,7 +417,41 @@
     resetScroll();
   }
 
-  function showAppendix() { renderAppendix(); }
+  function showAppendixLoading() {
+    els.appendixView.innerHTML = `
+      <div class="appendix-head">
+        <a class="back-link" href="#/">← 目录</a>
+        <h1 class="appendix-title">资料卡片</h1>
+        <p class="appendix-desc">正在加载资料卡片…</p>
+      </div>`;
+    els.homeView.hidden = true;
+    els.partView.hidden = true;
+    els.chapterView.hidden = true;
+    els.appendixView.hidden = false;
+    els.searchView.hidden = true;
+    lastListHash = '#/appendix';
+    document.title = '资料卡片 · 开悟';
+    resetScroll();
+  }
+
+  async function showAppendix(seq) {
+    if (libraryLoaded) { renderAppendix(); return; }
+    showAppendixLoading();
+    try {
+      await ensureLibrary();
+    } catch (err) {
+      if (seq !== undefined && seq !== routeSeq) return;
+      els.appendixView.innerHTML = `
+        <div class="appendix-head">
+          <a class="back-link" href="#/">← 目录</a>
+          <h1 class="appendix-title">资料卡片</h1>
+          <p class="empty">资料卡片加载失败：${esc(err.message)}</p>
+        </div>`;
+      return;
+    }
+    if (seq !== undefined && seq !== routeSeq) return;
+    renderAppendix();
+  }
 
   function searchAll(q) {
     const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -336,8 +462,33 @@
     return { chapters, cards };
   }
 
-  function showSearch() {
+  async function showSearch() {
+    const id = ++searchRequestId;
     const q = state.q.trim();
+    if (!q) return;
+    els.searchSummary.innerHTML = `
+      <p class="eyebrow">SEARCH</p>
+      <h1 class="search-title">搜索「${esc(q)}」</h1>
+      <p class="search-meta">正在加载搜索索引…</p>`;
+    els.searchResults.innerHTML = '';
+    els.emptyState.hidden = true;
+    els.homeView.hidden = true;
+    els.partView.hidden = true;
+    els.chapterView.hidden = true;
+    els.appendixView.hidden = true;
+    els.searchView.hidden = false;
+    document.title = `搜索：${q} · 开悟`;
+    try {
+      await Promise.all([ensureLibrary(), ensureSearchIndex()]);
+    } catch (err) {
+      if (id !== searchRequestId) return;
+      els.searchSummary.innerHTML = `
+        <p class="eyebrow">SEARCH</p>
+        <h1 class="search-title">搜索「${esc(q)}」</h1>
+        <p class="empty">搜索数据加载失败：${esc(err.message)}</p>`;
+      return;
+    }
+    if (id !== searchRequestId || state.q.trim() !== q) return;
     const { chapters, cards } = searchAll(q);
     els.searchSummary.innerHTML = `
       <p class="eyebrow">SEARCH</p>
@@ -358,12 +509,6 @@
     }
     els.searchResults.innerHTML = html;
     els.emptyState.hidden = chapters.length + cards.length > 0;
-    els.homeView.hidden = true;
-    els.partView.hidden = true;
-    els.chapterView.hidden = true;
-    els.appendixView.hidden = true;
-    els.searchView.hidden = false;
-    document.title = `搜索：${q} · 开悟`;
     resetScroll();
   }
 
@@ -511,15 +656,13 @@
     }
   }
 
-  function route() {
+  async function route() {
+    const seq = ++routeSeq;
     const cardMatch = location.hash.match(/^#\/card\/(.+)$/);
     if (cardMatch) {
       const slug = decodeURIComponent(cardMatch[1]);
-      const n = bySlug.get(slug);
-      if (n && lastListHash === '#/' && !state.q.trim()) {
-        const info = nodeChapterMap.get(n.slug);
-        if (info) showChapter(info.chapter.slug);
-      }
+      await ensureLibrary().catch(() => {});
+      if (seq !== routeSeq) return;
       openDetail(slug);
       return;
     }
@@ -527,7 +670,7 @@
     if (state.q.trim()) { showSearch(); return; }
     const chapterMatch = location.hash.match(/^#\/chapter\/(.+)$/);
     if (chapterMatch) {
-      showChapter(decodeURIComponent(chapterMatch[1]));
+      await showChapter(decodeURIComponent(chapterMatch[1]), seq);
       return;
     }
     const partMatch = location.hash.match(/^#\/(?:part|topic)\/(.+)$/);
@@ -536,7 +679,7 @@
       return;
     }
     if (location.hash === '#/appendix') {
-      showAppendix();
+      await showAppendix(seq);
       return;
     }
     showHome();
@@ -611,15 +754,13 @@
   async function init() {
     setupTheme();
     try {
-      const res = await fetch('./data.json', { cache: 'no-store' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      DATA = await res.json();
+      DATA = await fetchJSON('./data/index.json');
     } catch (err) {
       els.homeView.hidden = false;
       els.toc.innerHTML = `<p class="empty">数据加载失败：${esc(err.message)}<br>请通过 HTTP 访问本站点（本地 python3 -m http.server）。</p>`;
       return;
     }
-    indexData();
+    indexBook();
     renderStats();
     renderToc();
     bindEvents();

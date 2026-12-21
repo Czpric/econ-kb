@@ -1,16 +1,26 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把 econ_kb.db 导出为静态站点数据 docs/data.json。"""
+"""把 econ_kb.db 导出为静态站点数据 docs/data/。
+
+输出拆分：
+- index.json：首屏目录（不含章节正文与卡片详情）
+- chapters/<slug>.json：章节正文，按需加载
+- library.json：资料卡片与关系，打开附录/卡片详情时加载
+- search-index.json：书稿搜索文本，首次搜索时加载
+"""
 import html
 import json
 import re
+import shutil
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DB_PATH = HERE / "econ_kb.db"
-OUT_PATH = HERE / "docs" / "data.json"
+DATA_DIR = HERE / "docs" / "data"
+CHAPTERS_DIR = DATA_DIR / "chapters"
+LEGACY_DATA_PATH = HERE / "docs" / "data.json"
 
 
 def parse_front_matter(text):
@@ -131,7 +141,7 @@ def load_book():
     return chapters
 
 
-def export(db_path: Path = DB_PATH, out_path: Path = OUT_PATH) -> None:
+def export(db_path: Path = DB_PATH, out_dir: Path = DATA_DIR) -> None:
     if not db_path.exists():
         raise SystemExit(f"数据库不存在: {db_path}，先运行 python3 build.py")
     conn = sqlite3.connect(db_path)
@@ -212,11 +222,33 @@ def export(db_path: Path = DB_PATH, out_path: Path = OUT_PATH) -> None:
     # 书稿：book/<篇>/章节 Markdown
     chapters = load_book()
     book_parts = []
+    chapter_files = {}
+    search_entries = []
     for t in topics:
         part_chapters = sorted(
             [c for c in chapters if c["part_slug"] == t["slug"]],
             key=lambda c: c["number"],
         )
+        index_chapters = []
+        for c in part_chapters:
+            index_chapters.append({
+                "slug": c["slug"],
+                "number": c["number"],
+                "title": c["title"],
+                "thesis": c["thesis"],
+                "key_points": c["key_points"],
+                "cards": c["cards"],
+            })
+            chapter_files[c["slug"]] = {
+                "slug": c["slug"],
+                "number": c["number"],
+                "title": c["title"],
+                "body_html": c["body_html"],
+            }
+            search_entries.append({
+                "slug": c["slug"],
+                "text": c["search_text"],
+            })
         book_parts.append({
             "slug": t["slug"],
             "title": t["title"],
@@ -224,17 +256,7 @@ def export(db_path: Path = DB_PATH, out_path: Path = OUT_PATH) -> None:
             "description": t["description"],
             "logic": t["logic"],
             "order": len(book_parts) + 1,
-            "chapters": [{
-                "slug": c["slug"],
-                "number": c["number"],
-                "title": c["title"],
-                "thesis": c["thesis"],
-                "key_points": c["key_points"],
-                "body_html": c["body_html"],
-                "search_text": c["search_text"],
-                "cards": c["cards"],
-                "sources": c["sources"],
-            } for c in part_chapters],
+            "chapters": index_chapters,
         })
     book = {"title": "开悟", "parts": book_parts}
     chapter_count = sum(len(p["chapters"]) for p in book_parts)
@@ -250,10 +272,35 @@ def export(db_path: Path = DB_PATH, out_path: Path = OUT_PATH) -> None:
         "draft_count": conn.execute("SELECT COUNT(*) FROM nodes WHERE status = 'draft'").fetchone()[0],
         "published_count": conn.execute("SELECT COUNT(*) FROM nodes WHERE status = 'published'").fetchone()[0],
     }
-    data = {"meta": meta, "book": book, "topics": topics, "nodes": nodes, "edges": edges}
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"已导出 {out_path}（{out_path.stat().st_size / 1024:.1f} KB）")
+    index_data = {"meta": meta, "book": book}
+    library_data = {"nodes": nodes, "edges": edges}
+    search_data = {"chapters": search_entries}
+
+    def write_json(path: Path, payload) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    chapters_dir = out_dir / "chapters"
+    shutil.rmtree(chapters_dir, ignore_errors=True)
+    chapters_dir.mkdir(parents=True, exist_ok=True)
+    index_path = out_dir / "index.json"
+    library_path = out_dir / "library.json"
+    search_path = out_dir / "search-index.json"
+    write_json(index_path, index_data)
+    write_json(library_path, library_data)
+    write_json(search_path, search_data)
+    chapter_bytes = 0
+    for slug, payload in chapter_files.items():
+        path = chapters_dir / f"{slug}.json"
+        write_json(path, payload)
+        chapter_bytes += path.stat().st_size
+    if LEGACY_DATA_PATH.exists():
+        LEGACY_DATA_PATH.unlink()
+    print(f"已导出 {out_dir}：索引 {index_path.stat().st_size / 1024:.1f} KB，"
+          f"章节 {len(chapter_files)} 个 / {chapter_bytes / 1024:.1f} KB，"
+          f"卡片 {library_path.stat().st_size / 1024:.1f} KB，"
+          f"搜索 {search_path.stat().st_size / 1024:.1f} KB")
     print(f"  节点 {meta['node_count']} · 关系 {meta['edge_count']} · 出处 {meta['source_count']} · 主题 {meta['topic_count']} · 章节 {chapter_count}")
 
 

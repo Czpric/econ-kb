@@ -55,8 +55,8 @@ TOPICS = [
         slug="ideology",
         title="认知与人生选择",
         subtitle="世界观 · 认知判断 · 人生选择",
-        description="主播袁天罡K如何看世界、做判断、做选择：从人物身份与 AI/意识判断，到信息差、教育认知、社会观察与思维批判，再到海外发展、身份规划、身体精力，以及手写笔记中的人格、模仿、强弱与代际判断。",
-        logic="人物总览 → AI 与传承 → 认知与教育 → 社会观察 → 海外发展与身份规划 → 身体与精力 → 人格与原生家庭 → 模仿与领地 → 强弱与两性 → 父母与代际",
+        description="主播袁天罡K如何看世界、做判断、做选择：从人物身份与 AI/意识判断，到信息差、教育认知、社会观察与思维批判，再到海外发展、身份规划、身体精力、人格与代际，以及第二批笔记中的情绪应激、教育与意识形态。",
+        logic="人物总览 → AI 与传承 → 认知与教育 → 社会观察 → 海外发展与身份规划 → 身体与精力 → 人格与原生家庭 → 模仿与领地 → 强弱与两性 → 父母与代际 → 情绪应激与童年 → 教育、阶级与意识形态",
         sections=[
             dict(
                 title="人物关系与总览：谁在说话、谁不是主播",
@@ -174,14 +174,39 @@ TOPICS = [
                     "claim-aging-parents-proof",
                 ],
             ),
+            dict(
+                title="情绪应激与童年缺失",
+                summary="第二批笔记把性格结构与情绪反应推回 0.5~4 岁：父母回应造成缺失，成年后的结巴、抢话、啃手与破防都由此解释。",
+                cards=[
+                    "claim-personality-circle",
+                    "claim-emotional-stress-model",
+                    "claim-anger-physical-reaction",
+                    "claim-attack-breaks-defense",
+                    "claim-anger-stops-internal-consumption",
+                ],
+            ),
+            dict(
+                title="教育、阶级与意识形态",
+                summary="学习与教育的区分、认知代继、阶级痛点营销、『开悟』的定义，以及意识形态如何用观点与要求形成外壳。",
+                cards=[
+                    "claim-learning-vs-education",
+                    "claim-ideology-chain",
+                    "claim-ideology-shell",
+                    "term-enlightenment",
+                    "claim-abuse-attraction",
+                    "claim-class-consensus-pain",
+                    "claim-wealth-shaming",
+                    "claim-parent-cognitive-inheritance",
+                ],
+            ),
         ],
     ),
     dict(
         slug="economy-business",
         title="经济商业",
         subtitle="货币债务 · 投资 · 创业融资 · 搞钱实战 · 服务变现",
-        description="从货币与债务的底层解释出发，进入资产选择、创业融资、搞钱思维与商业实战、职业与金融认知，最后落到讲者的付费产品与定价方式，以及手写笔记中的恐惧、信仰与消费。",
-        logic="货币与债务 → 投资与资产 → 创业与融资 → 搞钱思维与商业实战 → 职业与金融认知 → 付费服务与定价 → 恐惧、信仰与消费",
+        description="从货币与债务的底层解释出发，进入资产选择、创业融资、搞钱思维与商业实战、职业与金融认知、付费产品与定价、恐惧与消费，再到第二批笔记中的产品、市场、流动性与做市商。",
+        logic="货币与债务 → 投资与资产 → 创业与融资 → 搞钱思维与商业实战 → 职业与金融认知 → 付费服务与定价 → 恐惧、信仰与消费 → 产品与市场 → 流动性、做市商与现金流",
         sections=[
             dict(
                 title="货币与债务：钱从哪里来",
@@ -266,14 +291,37 @@ TOPICS = [
                     "claim-directed-display",
                 ],
             ),
+            dict(
+                title="产品与市场：操作空间、主流与落地",
+                summary="从产品空间、操作空间、与主流碰撞、健康产品，到『市场是自己跑的』与『挣钱是对下意识行为的解构』。",
+                cards=[
+                    "claim-product-space",
+                    "claim-product-collision",
+                    "claim-self-value-display",
+                    "claim-healthy-life-product",
+                    "claim-market-platform",
+                    "claim-money-decoding",
+                ],
+            ),
+            dict(
+                title="流动性、做市商与现金流",
+                summary="帖文截图里的投资观：先留现金流、市场生态是流动性、做市商赚差价而非方向、真正的交易者不公开预测个股。",
+                cards=[
+                    "claim-cash-flow-first",
+                    "claim-market-liquidity",
+                    "claim-market-maker-spread",
+                    "claim-no-public-prediction",
+                    "claim-90-percent-no-brain",
+                ],
+            ),
         ],
     ),
     dict(
         slug="traditional-culture",
         title="传统文化",
         subtitle="祈福敬神 · 运势时间 · 流年家宅 · 命理误区 · 传承服务",
-        description="讲者的民俗与命理实践：祈福敬神、运势与节气、流年家宅、命理方法论与误区、AI 预测与排盘、冲喜与现金习俗、『传承』与命理收费，以及手写笔记中的祭祀、恐惧与信仰。",
-        logic="祈福规范 → 运势与时间 → 流年家宅 → 命理误区 → AI预测 → 冲喜现金 → 传承服务 → 祭祀、恐惧与信仰",
+        description="讲者的民俗与命理实践：祈福敬神、运势与节气、流年家宅、命理方法论与误区、AI 预测与排盘、冲喜与现金习俗、『传承』与命理收费、祭祀与恐惧，以及第二批截图中的墓地风水。",
+        logic="祈福规范 → 运势与时间 → 流年家宅 → 命理误区 → AI预测 → 冲喜现金 → 传承服务 → 祭祀、恐惧与信仰 → 墓地风水",
         sections=[
             dict(
                 title="祈福与敬神：上香、拜神、家中神位",
@@ -349,6 +397,15 @@ TOPICS = [
                     "claim-fear-to-belief",
                     "claim-concrete-abstract-fear",
                     "claim-fear-threats",
+                ],
+            ),
+            dict(
+                title="墓地风水：三不可改与五不祥",
+                summary="视频截图中的墓改文本：三种不可改、五种不祥，以及向上犯者改碑石字向的说法。",
+                cards=[
+                    "claim-tomb-three-no-change",
+                    "claim-tomb-five-ominous",
+                    "claim-tomb-direction",
                 ],
             ),
         ],

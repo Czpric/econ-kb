@@ -269,11 +269,9 @@ TOPICS = [
             ),
             dict(
                 title="付费服务与定价：卖什么、怎么收钱",
-                summary="把知识、圈层身份与产品包装成不同价位的服务，并给出交付与定价方式。",
+                summary="把内容产品、健康产品与交付方式分别定价，并给出交付与收费安排。",
                 cards=[
-                    "term-21-persona",
                     "service-docs",
-                    "service-baozhang-plan",
                     "claim-health-product",
                     "practice-delivery-format",
                 ],

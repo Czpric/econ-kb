@@ -56,7 +56,7 @@ NODES = [
     # ---------------- 总览 ----------------
     card("livestream-worldview", "concept", "直播语料中的『运势—经济—AI』混合叙事",
          "四场直播纪要呈现出一套把命理/民俗、宏观经济判断、创业融资、AI趋势与个人IP变现编织在一起的个人化世界观。",
-         body="常见结构：以『传承/运势』提供意义与神秘感，以经济与债务话题提供现实焦虑解释，以AI与移民话题提供未来出路，再以付费服务（批运、电子档、保障计划）和内容迁移（YouTube）完成变现闭环。四场直播中反复出现『服务器』『樱花/鹰酱』『黄鱼』等隐语，以及关于时间节点（立冬/冬至、马年/羊年）的判断；2026-12-10 的答疑进一步纳入海外身份规划、AI内容变现、流年家宅与AI预测。",
+         body="常见结构：以『传承/运势』提供意义与神秘感，以经济与债务话题提供现实焦虑解释，以AI与移民话题提供未来出路，再以付费服务（批运、电子档）和内容迁移（YouTube）完成变现闭环。四场直播中反复出现『服务器』『樱花/鹰酱』『黄鱼』等隐语，以及关于时间节点（立冬/冬至、马年/羊年）的判断；2026-12-10 的答疑进一步纳入海外身份规划、AI内容变现、流年家宅与AI预测。",
          assumptions=["语料来自 AI 纪要，非逐字稿", "讲者观点未经核实"],
          boundary="这是对四份纪要的归纳，不代表讲者全部思想；内容含大量未验证预测、争议性建议与付费服务说明。",
          importance=5, aliases=["运势经济AI叙事", "直播间世界观"], tags=["语料", "总览"],
@@ -102,13 +102,6 @@ NODES = [
          importance=2, aliases=["黄鱼"], tags=["术语", "黑话"],
          citations=[(D3, "投资避险观点与风险承受能力评估")],
          extra={"meaning": "黄金"}),
-
-    card("term-21-persona", "term", "21人格",
-         "进入特定圈层的身份标识，讲者类比『尹志正的11人格』。",
-         body="与『保障计划』绑定：缴费 5000 元、针对希望成为『21人格』一员的人群，讲者称名额有限并承诺未达目标全额退款。",
-         boundary="具体含义、圈层与承诺均未核实。",
-         importance=3, aliases=["21人格"], tags=["术语", "服务"],
-         citations=[(D3, "五千保障计划与21人格服务说明")]),
 
     card("term-inheritance", "term", "传承",
          "讲者自称持有的秘传内容，明确表示绝不将其上传至 AI 数据库。",
@@ -514,20 +507,12 @@ NODES = [
          citations=[(D1, "运势服务反馈与辛苦费争议")],
          extra={"price": "520元", "shipping": "实体书国际物流"}),
 
-    card("service-baozhang-plan", "service", "保障计划（5000 元、21人格）",
-         "保障计划全称『选什么学保障计划』，收费 5000 个，针对希望成为『21人格』一员的人群。",
-         body="讲者承诺若未成功推到目标位置全额退款；自称本质是『劫富济贫』，收费后在海外开设会社，将名额给到普通人助其离开。",
-         boundary="承诺、退款与境外安排均未核实；涉及大额付费与跨境安排，需谨慎判断法律与资金风险。",
-         importance=4, aliases=["保障计划", "五千保障计划"], tags=["服务", "定价", "21人格"],
-         citations=[(D3, "五千保障计划与21人格服务说明")],
-         extra={"price": "5000", "refund": "未成功全额退款", "target": "21人格"}),
-
     card("service-civil-servant-fortune", "service", "公务员看运势收费翻倍",
          "讲者称公务员看运势要说『大波』，收费 double，因其『甘愿在那个体系里面』。",
          body="认为体制内人群『吃烂还烂』，故提高收费标准。",
          boundary="差异化定价说法；原文含义与合规性未核实。",
          importance=2, aliases=["公务员看运势", "大波"], tags=["服务", "定价"],
-         citations=[(D3, "五千保障计划与21人格服务说明")],
+         citations=[(D3, "服务定价与收费说明")],
          extra={"surcharge": "2倍"}),
 
     # ---------------- 2026-12-10 直播答疑 ----------------
@@ -797,12 +782,12 @@ _ASSERT_D2 = [
     "service-docs", "service-civil-servant-fortune",
 ]
 _ASSERT_D3 = [
-    "term-server", "term-yellow-fish", "term-21-persona",
+    "term-server", "term-yellow-fish",
     "claim-ai-physicalization", "claim-gold-not-safe", "claim-crypto-dark",
     "claim-nasdaq-risks", "claim-oil-gold", "pred-local-finance-crash",
     "pred-horse-goat-years", "pred-tech-crash", "pred-aliens-contact", "pred-four-yuan",
     "practice-risk-tolerance-test", "practice-oil-cost-inflation",
-    "practice-family-finance-talk", "service-baozhang-plan", "service-civil-servant-fortune",
+    "practice-family-finance-talk", "service-civil-servant-fortune",
 ]
 _ASSERT_D4 = [
     "claim-reading-cognition", "claim-group-psychology", "claim-obedience-test",
@@ -837,7 +822,6 @@ for slug in _ASSERT_D4:
 EDGES += [
     ("person-yuan-tiangang", "service-fortune-telling", "offers", ""),
     ("person-yuan-tiangang", "service-docs", "offers", ""),
-    ("person-yuan-tiangang", "service-baozhang-plan", "offers", ""),
     ("person-yuan-tiangang", "service-civil-servant-fortune", "offers", ""),
 ]
 
@@ -857,7 +841,6 @@ EDGES += [
     ("livestream-worldview", "claim-money-is-debt", "related", ""),
     ("livestream-worldview", "claim-sme-core", "related", ""),
     ("livestream-worldview", "claim-ai-physicalization", "related", ""),
-    ("livestream-worldview", "service-baozhang-plan", "related", ""),
     ("livestream-worldview", "term-inheritance", "related", ""),
     ("livestream-worldview", "term-server", "related", ""),
 
@@ -903,7 +886,6 @@ EDGES += [
 
     # 服务与术语
     ("service-fortune-telling", "term-hardship-fee", "related", ""),
-    ("service-baozhang-plan", "term-21-persona", "related", ""),
     ("service-civil-servant-fortune", "service-fortune-telling", "related", "差异化定价"),
 
     # 预测与做法
@@ -911,7 +893,6 @@ EDGES += [
     ("pred-four-yuan", "pred-local-finance-crash", "related", "同一场直播的政治/财政预测"),
 
     # 2026-12-10 直播内部关联
-    ("claim-35-slots-identity-window", "service-baozhang-plan", "related", "身份窗口与海外会社/保障计划的关联"),
     ("claim-high-skill-visa-threshold", "claim-visa-cert-cost", "related", "学历与认证在身份路径中的作用"),
     ("claim-overseas-destination-choice", "claim-japan-over-us", "related", "移居目的地选择"),
     ("claim-overseas-destination-choice", "term-sakura-eagle", "related", ""),

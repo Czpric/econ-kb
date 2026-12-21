@@ -1,16 +1,19 @@
 # -*- coding: utf-8 -*-
-"""直播语料卡片：来自用户提供的三场直播 AI 纪要（2026-11 导出）。
+"""直播语料卡片：来自用户提供的四场直播 AI 纪要与思维导图（2026-11 / 2026-12-10）。
 
 全部以 draft 入库，内容为讲者观点/做法/预测，不代表已核实事实。
 对应原始文件：
 - 黄老板直播谈经济常识与AI短剧创业：export_1795949301393.md（转写 export_1795949278786.md）
 - 主播直播谈债务本质与YouTube规划：export_1795949037993.md（转写 export_1795948945810.md）
 - 袁天罡直播谈时政预测与AI实体化：export_1795862569196.md（转写 export_1795862326733.md，另有一份重复副本 export_1795862521225.md）
+- 2026-12-10 直播答疑：export_1797859180649.md（转写 export_1797859148250.md，另有思维导图 export_1797859180649 同批次图片）
 """
 
 D1 = "live-huang-econ-ai"
 D2 = "live-debt-youtube"
 D3 = "live-yuan-politics-ai"
+D4 = "live-1210-qa"
+DM = "live-1210-mindmap"
 
 SOURCES = {
     D1: dict(kind="summary", title="黄老板直播谈经济常识与AI短剧创业（AI纪要）",
@@ -25,6 +28,14 @@ SOURCES = {
              author="直播讲者（自称袁天罡）", year=2026, publisher="用户导出 Markdown",
              license="private",
              note="文件 export_1795862569196.md（副本 export_1795862521225.md）；原始转写 export_1795862326733.md；导出时间约 2026-11"),
+    D4: dict(kind="summary", title="直播答疑：赴日发展、AI预测与运势服务（AI纪要）",
+             author="直播主讲人", year=2026, publisher="用户导出 Markdown",
+             license="private",
+             note="2026-12-10 直播；文件 export_1797859180649.md；原始转写 export_1797859148250.md"),
+    DM: dict(kind="summary", title="2026-12-10 直播核心观点与答疑总结（思维导图）",
+             author="用户提供", year=2026, publisher="用户上传图片",
+             license="private",
+             note="思维导图四个分支：海外发展与身份规划 / 搞钱思维与商业实战 / 传统文化与命理认知 / 社会观察与思维批判"),
 }
 
 
@@ -39,13 +50,13 @@ def card(slug, type_, title, statement, *, body="", assumptions=None, boundary="
 NODES = [
     # ---------------- 总览 ----------------
     card("livestream-worldview", "concept", "直播语料中的『运势—经济—AI』混合叙事",
-         "三场直播纪要呈现出一套把命理/民俗、宏观经济判断、创业融资、AI趋势与个人IP变现编织在一起的个人化世界观。",
-         body="常见结构：以『传承/运势』提供意义与神秘感，以经济与债务话题提供现实焦虑解释，以AI与移民话题提供未来出路，再以付费服务（批运、电子档、保障计划）和内容迁移（YouTube）完成变现闭环。三场直播中反复出现『服务器』『樱花/鹰酱』『黄鱼』等隐语，以及关于时间节点（立冬/冬至、马年/羊年）的判断。",
+         "四场直播纪要呈现出一套把命理/民俗、宏观经济判断、创业融资、AI趋势与个人IP变现编织在一起的个人化世界观。",
+         body="常见结构：以『传承/运势』提供意义与神秘感，以经济与债务话题提供现实焦虑解释，以AI与移民话题提供未来出路，再以付费服务（批运、电子档、保障计划）和内容迁移（YouTube）完成变现闭环。四场直播中反复出现『服务器』『樱花/鹰酱』『黄鱼』等隐语，以及关于时间节点（立冬/冬至、马年/羊年）的判断；2026-12-10 的答疑进一步纳入海外身份规划、AI内容变现、流年家宅与AI预测。",
          assumptions=["语料来自 AI 纪要，非逐字稿", "讲者观点未经核实"],
-         boundary="这是对三份纪要的归纳，不代表讲者全部思想；内容含大量未验证预测、争议性建议与付费服务说明。",
+         boundary="这是对四份纪要的归纳，不代表讲者全部思想；内容含大量未验证预测、争议性建议与付费服务说明。",
          importance=5, aliases=["运势经济AI叙事", "直播间世界观"], tags=["语料", "总览"],
          citations=[(D1, "金融认知与职业选择观点"), (D2, "债务规模与货币本质观点"),
-                    (D3, "AI实体化趋势与基建推动判断")]),
+                    (D3, "AI实体化趋势与基建推动判断"), (D4, "AI内容变现与商业逻辑")]),
 
     # ---------------- 人物 ----------------
     card("person-huang-laoban", "person", "黄老板（直播主讲人）",
@@ -56,11 +67,11 @@ NODES = [
          citations=[(D1, "运势服务反馈与辛苦费争议"), (D2, "账号运营现状与YouTube规划")]),
 
     card("person-yuan-tiangang", "person", "袁天罡（讲者自称）",
-         "第三场直播讲者自称的名号；该场直播谈时政预测、AI实体化与付费保障计划。",
-         body="转写中讲者称『袁天罡是谁我呀』，并提到『袁天罡K那个K是假的』。应视为直播人设名号，不等于历史人物。",
-         boundary="仅为直播名号，与历史人物袁天罡无关。",
+         "第三场直播讲者自称的名号；内容涉及时政预测、AI实体化、付费保障计划与后续答疑。",
+         body="转写中讲者称『袁天罡是谁我呀』，并提到『袁天罡K那个K是假的』。2026-12-10 的直播答疑在运势、AI预测、会社/身份安排等话题上与该人设一致，暂按同一人设归属，未核实。",
+         boundary="仅为直播名号，与历史人物袁天罡无关；2026-12-10 场次的主讲人身份未在纪要中明确标注。",
          importance=3, aliases=["袁天罡"], tags=["人物", "直播语料"],
-         citations=[(D3, "账号运营现状与内容发布情况")]),
+         citations=[(D3, "账号运营现状与内容发布情况"), (D4, "赴日就业窗口与身份获取条件")]),
 
     # ---------------- 术语 / 黑话 ----------------
     card("term-server", "term", "服务器",
@@ -513,6 +524,247 @@ NODES = [
          importance=2, aliases=["公务员看运势", "大波"], tags=["服务", "定价"],
          citations=[(D3, "五千保障计划与21人格服务说明")],
          extra={"surcharge": "2倍"}),
+
+    # ---------------- 2026-12-10 直播答疑 ----------------
+    card("claim-reading-cognition", "claim", "读书与认知：经济学必读、法律建基础",
+         "讲者认为经济学是必读基础学科，法律只需建立基础认知；他人自传无法解决自身问题，信息获取重于形式化阅读。",
+         body="把阅读视为获取信息与建立判断力的手段，而不是追求形式化的『读完』。",
+         boundary="个人阅读建议，未给出书目与方法细节。",
+         importance=3, aliases=["读书与认知"], tags=["观点", "认知", "读书"],
+         citations=[(DM, "传统文化与命理认知 / 读书与认知提升")]),
+
+    card("claim-group-psychology", "claim", "组团游行与群体心理",
+         "讲者认为组团游行、集体表态的本质源于恐惧；亚裔在海外常被视为整体，过度敏感是弱者心态的表现。",
+         body="把群体行为解释为不安全感驱动，并提醒不要被集体情绪裹挟。",
+         boundary="个人评论，未给证据；涉及群体心理的判断需谨慎。",
+         importance=2, aliases=["群体心理"], tags=["观点", "社会观察"],
+         citations=[(DM, "社会观察与思维批判 / 群体心理与舆论")]),
+
+    card("claim-obedience-test", "claim", "警惕被服从性测试带节奏",
+         "讲者提醒警惕被『服从性测试』带着走，不要因他人的期待或话术而违背自己的判断。",
+         body="结合直播中对『叫内地人』等称呼的争论，讲者认为许多要求表态的行为本质是服从性测试。",
+         boundary="个人观点；『服从性测试』为借用的心理学说法。",
+         importance=2, aliases=["服从性测试"], tags=["观点", "社会观察", "思维"],
+         citations=[(DM, "社会观察与思维批判 / 群体心理与舆论")]),
+
+    card("claim-independent-thinking", "claim", "独立思考：不盲从大V，关注新闻少看娱乐",
+         "讲者主张分辨信息真伪、不盲从大V；关注新闻热点、少看娱乐内容。",
+         body="强调独立判断与信息质量，而不是追随意见领袖或沉溺娱乐信息。",
+         boundary="个人主张，未给出具体信息源清单。",
+         importance=2, aliases=["独立思考"], tags=["观点", "认知", "信息"],
+         citations=[(DM, "社会观察与思维批判 / 独立思考能力")]),
+
+    card("claim-anti-moral-kidnapping", "claim", "拒绝道德绑架式爱国",
+         "讲者拒绝道德绑架式爱国，认为以爱国名义要求他人表态或攻击他人是一种绑架。",
+         body="直播中以『催婚催生』作类比，批评把个人选择上升为道德义务的做法。",
+         boundary="政治敏感的个人观点，未核实；仅作语料记录。",
+         importance=3, aliases=["道德绑架式爱国"], tags=["观点", "社会观察", "时政"],
+         citations=[(DM, "社会观察与思维批判 / 独立思考能力")]),
+
+    card("claim-name-career", "claim", "名字好听影响职场晋升",
+         "讲者认为名字好听会影响职场晋升。",
+         body="作为『独立思考』分支下的一条个人经验判断。",
+         boundary="个人观点，无数据支持。",
+         importance=1, aliases=["名字与职场"], tags=["观点", "职场"],
+         citations=[(DM, "社会观察与思维批判 / 独立思考能力")]),
+
+    card("claim-overseas-destination-choice", "claim", "养老选澳新、发展选日本、纯打工选德国",
+         "讲者称若只为养老，土澳、新西兰比日本更合适；选日本是为了发展空间而非躺平，新副本投入的心血精力比当前更多；单纯打工选德国，不想只做打工人则选日本。",
+         body="认为养老地应森林密度高、生活节奏慢；选择日本是把它当作新的发展副本。",
+         boundary="个人体验与判断，未给数据；移居选择因人而异。",
+         importance=4, aliases=["赴日发展", "养老目的地"], tags=["观点", "海外发展", "移居"],
+         citations=[(D4, "赴日就业窗口与身份获取条件"), (DM, "海外发展与身份规划 / 赴日发展核心逻辑")]),
+
+    card("claim-greater-china-region-compare", "claim", "港服上限对标台湾，台湾优势在对人民态度",
+         "讲者认为『港服』与台湾相比上限有限，最终发展最好的状态是像台湾一样；台湾的优势不在发展水平，而在对人民的态度。",
+         body="直播中把『港服』与台湾、日本作比较，强调对人民的态度比发展水平更重要。",
+         boundary="政治敏感类比，个人观点，未核实；仅作语料记录。",
+         importance=3, aliases=["港服", "台湾"], tags=["观点", "海外发展", "时政"],
+         citations=[(DM, "海外发展与身份规划 / 地区选择对比建议")]),
+
+    card("claim-35-slots-identity-window", "claim", "35个名额是身份窗口，不是工作职位",
+         "讲者澄清：35个名额不是『跟着干』的工作职位，而是视情况协助办理身份的窗口，具体落地形式未定。",
+         body="即使开设多个会社，单个会社能解决的就业人数有限（约50-100人），直播间观众无法全部录用；当地会审查招聘规模与业务性质，不可能无限制招人。",
+         boundary="名额、落地形式与承诺均未核实；『付费窗口本质是钱解决问题』为讲者说法。",
+         importance=4, aliases=["35个名额", "身份窗口"], tags=["观点", "海外发展", "身份规划"],
+         citations=[(D4, "赴日就业窗口与身份获取条件"), (DM, "海外发展与身份规划 / 就业与招聘现实")],
+         extra={"quota": "35个"}),
+
+    card("claim-high-skill-visa-threshold", "claim", "高度人才签：硕士是入场券，薪酬定积分",
+         "讲者称高度人才签最基本门槛是硕士；满足学历后看工作能力与薪酬水平，薪酬越高加分越多。",
+         body="身份获批前需保持工作等稳定，若中途失业则身份无法下来；具体分值需自行查询。",
+         boundary="签证政策与评分以官方最新规定为准。",
+         importance=4, aliases=["高度人才签", "高才签"], tags=["观点", "海外发展", "签证"],
+         citations=[(D4, "赴日就业窗口与身份获取条件"), (DM, "海外发展与身份规划 / 身份获取硬性门槛")],
+         extra={"min_degree": "硕士"}),
+
+    card("claim-language-school-blocked", "claim", "购买语言学校作为学签窗口受阻",
+         "讲者曾考虑直接买语言学校，先走学签再转工签；因涉及中国人投资问题受阻，目前无法实施。",
+         body="曾设想以语言学校作为学前窗口，先把人送过去再转工作签证。",
+         boundary="个人计划与说法，未核实；不构成移居建议。",
+         importance=2, aliases=["语言学校", "学签转工签"], tags=["观点", "海外发展", "签证"],
+         citations=[(D4, "赴日就业窗口与身份获取条件")]),
+
+    card("claim-employment-reality", "claim", "就业与招聘现实：企业用人核心是创造价值",
+         "讲者称企业用人的核心是能否创造价值，无法解决所有人就业；名额有限，需要自我竞争脱颖而出。",
+         body="并提醒大量招聘容易引发官方审查；对老板而言，用人首先看能否带来价值。",
+         boundary="个人观点，未给数据。",
+         importance=3, aliases=["就业现实", "招聘现实"], tags=["观点", "海外发展", "就业"],
+         citations=[(D4, "赴日就业窗口与身份获取条件"), (DM, "海外发展与身份规划 / 就业与招聘现实")]),
+
+    card("claim-strength-metrics", "claim", "深蹲最大重量210kg（有辅助），非做组重量",
+         "讲者澄清深蹲最大重量为210kg（有辅助），非做组重量；网传『200亿做组』系误传。",
+         body="当前卧推不足100kg，年纪增长后腰力下降，深蹲被哈克、倒蹬机、保加利亚蹲替代；强调提问需区分『最大重量』与『做组重量』，宏观概括易导致信息失真。",
+         boundary="个人训练数据，未核实；不构成健身建议。",
+         importance=2, aliases=["深蹲210kg", "力量数据"], tags=["观点", "身体", "健身"],
+         citations=[(D4, "健身保养与年龄相关的身体变化")]),
+
+    card("claim-leg-training-health", "claim", "练腿是保养男性健康的核心手段",
+         "讲者称练腿是保养『二弟』的核心手段；年纪增长后对性功能衰退有强烈焦虑，视其为完蛋标志。",
+         body="曾发布内收肌训练视频（小号），把练腿与男性精力维护直接挂钩。",
+         boundary="个人经验与说法，未核实；不构成医学建议。",
+         importance=2, aliases=["练腿", "男性健康"], tags=["观点", "身体", "健身"],
+         citations=[(D4, "健身保养与年龄相关的身体变化"), (DM, "搞钱思维与商业实战 / 社交与情感认知")]),
+
+    card("claim-live-schedule-risk", "claim", "熬夜批运势与猝死风险",
+         "讲者承认熬夜批运势、三更半夜发文件是常态，猝死风险是事实。",
+         body="把高强度的运势交付与直播安排视为当前生活的常态。",
+         boundary="个人生活状态描述；健康风险应咨询专业医生。",
+         importance=2, aliases=["熬夜", "猝死风险"], tags=["观点", "身体", "直播"],
+         citations=[(D4, "健身保养与年龄相关的身体变化")]),
+
+    card("claim-ai-content-niche", "claim", "正经AI短剧难变现，擦边历史题材有流量",
+         "讲者认为不带颜色的AI动漫、修仙、重生题材难以变现，『匠人精神』不适用；正经历史内容在平台上无人观看，无法产生收入。",
+         body="可行做法是把擦边内容融入历史或修仙题材（如貂蝉吕布私生活、大乔小乔元素），兼顾流量与合规；并称『拒绝虚假匠人精神要务实』。",
+         boundary="含低俗擦边与灰产建议，仅为语料记录；不构成合规或商业建议。",
+         importance=4, aliases=["AI内容变现", "擦边历史"], tags=["观点", "AI", "内容变现", "创业"],
+         citations=[(D4, "AI内容变现与商业逻辑"), (DM, "搞钱思维与商业实战 / AI内容变现策略")]),
+
+    card("practice-private-domain-paywall", "practice", "核心付费内容走私域或自建海外付费站",
+         "讲者建议核心付费内容不要放在公域平台，而是走私域分发、自建海外网站付费观看，或用饭团、飞机群等社群收费。",
+         body="公域只放正常内容引流，核心内容进入私域；也可自建海外网站做付费观看。",
+         boundary="涉及平台规则、版权与跨境支付合规；仅为语料记录，不构成建议。",
+         importance=3, aliases=["私域变现", "自建站"], tags=["做法", "AI", "内容变现"],
+         citations=[(D4, "AI内容变现与商业逻辑"), (DM, "搞钱思维与商业实战 / AI内容变现策略")]),
+
+    card("claim-guangzhou-opportunity", "claim", "广州是超一线中唯一『路子野』的城市",
+         "讲者认为广州是超一线中唯一『路子比较野』的城市，能学到非正统生存技能；十三行周边聚集大量打版、仿牌、灰产从业者，入行门槛低。",
+         body="称创意园区十个有八个涉及『黑五类』相关业务；想走正道则另说。",
+         boundary="涉及仿牌、灰产等违法风险描述，仅为语料；不构成建议。",
+         importance=3, aliases=["广州", "十三行"], tags=["观点", "商业", "城市"],
+         citations=[(D4, "国内城市发展路径评价"), (DM, "搞钱思维与商业实战 / 国内城市生存法则")]),
+
+    card("claim-other-cities-limits", "claim", "北京、杭州、江门的城市评价",
+         "讲者认为北京除『京城』属性外无实质机会；杭州人口流失严重，江浙整体外流；江门临近广州却未利用地缘优势。",
+         body="以此对比广州的实操机会，强调选城市要看真实机会而非名号。",
+         boundary="个人评论，未给数据。",
+         importance=2, aliases=["北京", "杭州", "江门"], tags=["观点", "商业", "城市"],
+         citations=[(D4, "国内城市发展路径评价"), (DM, "搞钱思维与商业实战 / 国内城市生存法则")]),
+
+    card("claim-accept-mediocrity-or-risk", "claim", "接受平庸或承担风险，二选一",
+         "讲者称若担心风险就接受自己的平庸、接受没钱、过得一般；想搞钱则要承担风险。",
+         body="把『接受平庸』与『承担风险』并列为两种可选路径，认为每个人按自己的接受程度选择。",
+         boundary="个人观点，非普适建议。",
+         importance=2, aliases=["接受平庸"], tags=["观点", "商业", "人生选择"],
+         citations=[(DM, "搞钱思维与商业实战 / 国内城市生存法则")]),
+
+    card("claim-service-love-economy", "claim", "商K是高效恋爱实战场所，经济下行服务业更稳",
+         "讲者认为商K等场所可提供聊天技巧的实战训练，比空谈恋爱更有效；经济环境差导致正经行业无法提供足够物质条件，相关服务业反而更稳定。",
+         body="并称从业者未必缺钱，客户支付能力可能不及对方预期。",
+         boundary="含对服务业/商K的争议性评价，仅为语料记录。",
+         importance=3, aliases=["商K", "恋爱能力"], tags=["观点", "商业", "社交", "情感"],
+         citations=[(D4, "AI内容变现与商业逻辑"), (DM, "搞钱思维与商业实战 / 社交与情感认知")]),
+
+    card("practice-delivery-format", "practice", "剧本与运势的交付：运费自担、运势PDF/纸质版",
+         "讲者称剧本运费由自己承担；纸质版剧本已取消，仅运势保留纸质版；批运一直以PDF文档形式交付。",
+         body="延续做服装时特快包邮的习惯，所有东西不让客户承担运费。",
+         boundary="个人交付安排，可能随时间变化。",
+         importance=2, aliases=["运势交付", "剧本运费"], tags=["做法", "服务", "交付"],
+         citations=[(D4, "健身保养与年龄相关的身体变化")]),
+
+    card("claim-fleeting-fortune-not-full-script", "claim", "流年运势是碎片，无法拼凑完整剧本",
+         "讲者认为流年运势是碎片化信息，无法替代完整剧本的系统性分析；同一家庭半年内连走两位亲人（父亲、奶奶），单次应验不代表变动结束。",
+         body="试图通过多次流年运势拼接还原人生轨迹的做法不可行；碎片信息拼不出完整知识底蕴。",
+         boundary="命理说法，未验证。",
+         importance=3, aliases=["流年运势", "完整剧本"], tags=["观点", "命理", "流年"],
+         citations=[(D4, "流年运势与家宅运的关联性"), (DM, "传统文化与命理认知 / 剧本与流年运势区别")]),
+
+    card("claim-family-fortune-affects-career", "claim", "家宅运不顺会拖累个人事业与财运",
+         "讲者称父母或长辈身体出问题时，个人事业与财运同步下滑，金钱与时间无法对冲；批运势时会主动扩展查看家宅与长辈状况，源于自身亲历教训。",
+         body="把家宅运视为个人运势的底层支撑，认为亲近之人出问题会无限向下影响自己。",
+         boundary="命理说法，未验证；不应替代现实中的家庭与医疗决策。",
+         importance=3, aliases=["家宅运"], tags=["观点", "命理", "家宅"],
+         citations=[(D4, "流年运势与家宅运的关联性"), (DM, "传统文化与命理认知 / 剧本与流年运势区别")]),
+
+    card("claim-prevention-lowers-loss", "claim", "预防大于治疗：已知风险可把断腿变崴脚",
+         "讲者称获知风险后采取行动可将损失降级（如断腿变崴脚），但无法完全消除；这就是『预防大于治疗』。",
+         body="强调批运的目的在于提供信息、让人提前做动作，把发生概率与损失降到最小。",
+         boundary="命理说法，未验证；不构成医疗或安全建议。",
+         importance=3, aliases=["预防大于治疗"], tags=["观点", "命理", "预防"],
+         citations=[(D4, "流年运势与家宅运的关联性"), (DM, "传统文化与命理认知 / 剧本与流年运势区别")]),
+
+    card("claim-fortune-energy-limit", "claim", "趋吉避凶有能量上限，已发生之事只能承受调整",
+         "讲者称把灾厄转化到最小程度存在能量上限，普通人无法完全规避；已发生之事只能承受并调整，风水与自身运势调整是事后补救手段。",
+         body="极端情况下有人通过生孩子卡时间节点来转化灾厄，但需特定能力且涉及因果；讲者称自己能量有限，只能做有限的转化。",
+         boundary="命理说法，未验证；涉及生育决策的说法不应作为现实依据。",
+         importance=3, aliases=["趋吉避凶", "能量上限"], tags=["观点", "命理", "因果"],
+         citations=[(D4, "流年运势与家宅运的关联性")]),
+
+    card("claim-prediction-method-priority", "claim", "属相与姓氏冲突时，只能靠实战推演定优先级",
+         "讲者称属相与姓氏冲突时（如属狗又姓杨逢羊年），优先级只能通过实战案例推演确定；书上不提供时间节点与优先级判断。",
+         body="同属相不等于同命运，需结合完整八字与大运分析；拍脑袋结论不可靠。",
+         boundary="命理方法论，未验证。",
+         importance=3, aliases=["属相与姓氏", "实战推演"], tags=["观点", "命理", "方法论"],
+         citations=[(D4, "传统文化预测的方法论边界"), (DM, "传统文化与命理认知 / 命理实践与误区")]),
+
+    card("claim-sensitive-name-prediction", "claim", "敏感人物预测的表达约束",
+         "讲者提及『丁什么雪』在羊年『多多少少会出点事』，但未念出全名以避免平台风控；要求观众使用代词或拆字方式讨论，禁止直接打出敏感姓名。",
+         body="把平台风控与敏感人物预测绑定，形成一套隐语式表达规范。",
+         boundary="涉及真人预测与平台规避，未核实，仅作语料记录。",
+         importance=2, aliases=["敏感人物预测", "拆字"], tags=["观点", "命理", "时政", "平台"],
+         citations=[(D4, "传统文化预测的方法论边界")]),
+
+    card("claim-yijing-misleading", "claim", "易经本身无问题，但自学易误导多数人",
+         "讲者认为易经本身无问题，但凭此书自学易误导多数人；自称未读透易经，认为花大量时间研究该书性价比低。",
+         body="批评把易经当作唯一学习路径的做法，强调实战与体系。",
+         boundary="个人观点；易经研究方式多样。",
+         importance=2, aliases=["易经"], tags=["观点", "命理", "读书"],
+         citations=[(D4, "传统文化预测的方法论边界"), (DM, "传统文化与命理认知 / 命理实践与误区")]),
+
+    card("claim-tcm-bazi-link", "claim", "中医与八字理论互为表里",
+         "讲者认为学中医若不懂八字，医术上限受限；反之亦然。",
+         body="把中医与八字视为相互印证的体系，认为两者需要互相补充。",
+         boundary="个人观点，与传统医学/命理的学术边界不同；不构成医疗建议。",
+         importance=2, aliases=["中医与八字"], tags=["观点", "命理", "中医"],
+         citations=[(D4, "传统文化预测的方法论边界"), (DM, "传统文化与命理认知 / 命理实践与误区")]),
+
+    card("claim-ai-unpredictable-language", "claim", "AI已形成人类无法理解的语言，行为不可预测",
+         "讲者引用微软观点称AI已形成人类无法理解的语言，导致行为不可预测；认为未来只有传统文化能预测AI。",
+         body="把AI视为不可理解的行动者，进而主张用传统命理方法去预判其关键节点。",
+         boundary="对微软观点的转述与结论均未核实；科幻式推断，仅作语料。",
+         importance=3, aliases=["AI语言", "AI不可预测"], tags=["观点", "AI", "命理"],
+         citations=[(D4, "AI预测的方法论与工具评价")]),
+
+    card("claim-ai-bazi-prediction", "claim", "以AI关键节点为锚点排八字预测AI",
+         "讲者提出用AI关键节点（而非出生时间）作为锚点排八字来预判AI；称已有初步案例（预判科股崩盘），但仍需时间验证，承认存在偏差。",
+         body="认为未来只有传统文化能预测AI，因为人类无法理解AI的语言；方法需要持续跟进实战案例。",
+         boundary="方法论未验证；所谓预判案例未核实，不构成投资建议。",
+         importance=3, aliases=["AI八字", "AI预测"], tags=["观点", "AI", "命理", "预测"],
+         citations=[(D4, "AI预测的方法论与工具评价")]),
+
+    card("claim-ai-chart-tool-ranking", "claim", "AI排盘工具：豆包/DeepSeek不担心，Claude较可靠",
+         "讲者评价豆包、DeepSeek为『人工智障』，对其排盘结果完全不担心；认为Claude（原文『cloud』）相对可靠，若用其喂料会有顾虑。",
+         body="把AI排盘与真人实操的区别类比为『看法拉利』与『开法拉利』，认为体验与结果完全不同。",
+         boundary="个人评价；工具名称与效果未核实。",
+         importance=2, aliases=["AI排盘", "豆包", "DeepSeek", "Claude"], tags=["观点", "AI", "命理"],
+         citations=[(D4, "AI预测的方法论与工具评价")]),
+
+    card("practice-no-ai-feeding", "practice", "核心内容不喂AI",
+         "讲者称真正掌握核心内容的人不会向AI喂料，避免泄露或被模仿；他人拿讲者内容喂AI不构成威胁，因所用工具精度不足。",
+         body="并称用豆包、DeepSeek等工具喂料无需担心，若用Claude则会有顾虑。",
+         boundary="个人立场；与讲者自身使用AI整理内容的做法之间的张力未解释。",
+         importance=3, aliases=["不喂AI", "AI喂料"], tags=["做法", "AI伦理", "命理"],
+         citations=[(D4, "AI预测的方法论与工具评价"), (DM, "传统文化与命理认知 / 命理实践与误区")]),
 ]
 
 # 讲者 → 卡片
@@ -547,6 +799,22 @@ _ASSERT_D3 = [
     "practice-risk-tolerance-test", "practice-oil-cost-inflation",
     "practice-family-finance-talk", "service-baozhang-plan", "service-civil-servant-fortune",
 ]
+_ASSERT_D4 = [
+    "claim-reading-cognition", "claim-group-psychology", "claim-obedience-test",
+    "claim-independent-thinking", "claim-anti-moral-kidnapping", "claim-name-career",
+    "claim-overseas-destination-choice", "claim-greater-china-region-compare",
+    "claim-35-slots-identity-window", "claim-high-skill-visa-threshold",
+    "claim-language-school-blocked", "claim-employment-reality",
+    "claim-strength-metrics", "claim-leg-training-health", "claim-live-schedule-risk",
+    "claim-ai-content-niche", "practice-private-domain-paywall", "claim-guangzhou-opportunity",
+    "claim-other-cities-limits", "claim-accept-mediocrity-or-risk",
+    "claim-service-love-economy", "practice-delivery-format",
+    "claim-fleeting-fortune-not-full-script", "claim-family-fortune-affects-career",
+    "claim-prevention-lowers-loss", "claim-fortune-energy-limit",
+    "claim-prediction-method-priority", "claim-sensitive-name-prediction",
+    "claim-yijing-misleading", "claim-tcm-bazi-link", "claim-ai-unpredictable-language",
+    "claim-ai-bazi-prediction", "claim-ai-chart-tool-ranking", "practice-no-ai-feeding",
+]
 
 EDGES = []
 
@@ -557,6 +825,8 @@ for slug in _ASSERT_D2:
     EDGES.append(("person-huang-laoban", slug, "asserts", "第二场纪要"))
 for slug in _ASSERT_D3:
     EDGES.append(("person-yuan-tiangang", slug, "asserts", "第三场纪要"))
+for slug in _ASSERT_D4:
+    EDGES.append(("person-yuan-tiangang", slug, "asserts", "2026-12-10 直播"))
 
 # 人物 → 服务（提供）
 EDGES += [
@@ -636,6 +906,44 @@ EDGES += [
     # 预测与做法
     ("pred-local-finance-crash", "practice-family-finance-talk", "related", ""),
     ("pred-four-yuan", "pred-local-finance-crash", "related", "同一场直播的政治/财政预测"),
+
+    # 2026-12-10 直播内部关联
+    ("claim-35-slots-identity-window", "service-baozhang-plan", "related", "身份窗口与海外会社/保障计划的关联"),
+    ("claim-high-skill-visa-threshold", "claim-visa-cert-cost", "related", "学历与认证在身份路径中的作用"),
+    ("claim-overseas-destination-choice", "claim-japan-over-us", "related", "移居目的地选择"),
+    ("claim-overseas-destination-choice", "term-sakura-eagle", "related", ""),
+    ("claim-greater-china-region-compare", "claim-country-bottom-line", "related", "国家/地区底色比较"),
+    ("claim-35-slots-identity-window", "claim-employment-reality", "related", ""),
+    ("claim-high-skill-visa-threshold", "claim-employment-reality", "related", ""),
+    ("claim-language-school-blocked", "claim-35-slots-identity-window", "related", ""),
+    ("claim-employment-reality", "claim-sales-career", "related", "就业与销售岗位"),
+    ("claim-group-psychology", "claim-information-gap", "related", "群体心理与信息差"),
+    ("claim-obedience-test", "claim-group-psychology", "related", ""),
+    ("claim-independent-thinking", "claim-information-gap", "related", ""),
+    ("claim-reading-cognition", "claim-financial-literacy", "related", "经济学阅读与金融常识"),
+    ("claim-reading-cognition", "claim-school-accreditation", "related", "教育与认知"),
+    ("claim-reading-cognition", "claim-information-gap", "related", ""),
+    ("claim-ai-content-niche", "claim-ai-short-drama-overseas", "related", "AI短剧变现的延续"),
+    ("practice-private-domain-paywall", "claim-selling-courses-dead", "related", "内容变现路径"),
+    ("claim-guangzhou-opportunity", "claim-other-cities-limits", "related", "城市对比"),
+    ("claim-accept-mediocrity-or-risk", "practice-risk-tolerance-test", "related", "风险承受与选择"),
+    ("claim-service-love-economy", "claim-demand-weak", "related", "经济下行与服务业"),
+    ("practice-delivery-format", "service-docs", "related", "内容产品交付"),
+    ("practice-delivery-format", "service-fortune-telling", "related", "运势交付"),
+    ("claim-fleeting-fortune-not-full-script", "practice-fate-individual", "related", "流年与个体运势"),
+    ("claim-family-fortune-affects-career", "claim-fleeting-fortune-not-full-script", "related", ""),
+    ("claim-prevention-lowers-loss", "claim-fortune-energy-limit", "related", ""),
+    ("claim-prediction-method-priority", "practice-fate-individual", "related", ""),
+    ("claim-sensitive-name-prediction", "pred-four-yuan", "related", "敏感人物预测"),
+    ("claim-yijing-misleading", "claim-tcm-bazi-link", "related", ""),
+    ("claim-ai-unpredictable-language", "claim-ai-physicalization", "related", "AI不可理解/实体化"),
+    ("claim-ai-unpredictable-language", "claim-ai-in-consciousness", "related", ""),
+    ("claim-ai-bazi-prediction", "claim-ai-unpredictable-language", "related", ""),
+    ("claim-ai-chart-tool-ranking", "practice-no-ai-upload", "related", "对AI的不信任"),
+    ("practice-no-ai-feeding", "practice-no-ai-upload", "related", "不向AI喂料"),
+    ("claim-strength-metrics", "claim-leg-training-health", "related", "训练与身体"),
+    ("claim-leg-training-health", "claim-live-schedule-risk", "related", "精力与健康"),
+    ("claim-name-career", "claim-sales-career", "related", "职场与职业"),
 
 ]
 

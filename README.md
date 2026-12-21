@@ -3,11 +3,13 @@
 按 **四个主题** 组织：
 
 1. **政治与经济关系** — 国家信用、税负就业、权力周期、个体应对
-2. **人的意识形态** — 人设总览、AI 与意识、认知教育、国家与人生选择
-3. **经济商业** — 货币债务、投资资产、创业融资、职业金融认知、付费服务定价
-4. **传统文化** — 祈福敬神、运势时间、冲喜现金、传承与命理服务
+2. **人的意识形态** — 人设总览、AI 与意识、认知教育、社会观察、海外发展与身份规划、身体管理
+3. **经济商业** — 货币债务、投资资产、创业融资、搞钱实战、职业金融认知、付费服务定价
+4. **传统文化** — 祈福敬神、运势时间、流年家宅、命理误区、AI 预测、冲喜现金、传承服务
 
 每个主题按章节和顺序展开，点进主题就是一条有逻辑的阅读路径。当前为 **SQLite + FTS5** 单文件库，网站为 **GitHub Pages** 静态站。
+
+最近更新：2026-12-10 直播答疑，新增 34 张卡；当前共 98 张卡、196 条关系、5 个出处、23 个章节。
 
 ## 快速开始
 
@@ -32,7 +34,7 @@ cd docs && python3 -m http.server 8080
 | 文件 | 说明 |
 |---|---|
 | `schema.sql` | 表结构、约束、FTS5 触发器 |
-| `knowledge_livestream.py` | 全部语料（64 张卡、126 条关系、3 个出处） |
+| `knowledge_livestream.py` | 全部语料（98 张卡、196 条关系、5 个出处） |
 | `topics.py` | 四个主题的章节、导语、阅读逻辑与卡片顺序 |
 | `build.py` | 删库重建并校验每张卡都归入主题 |
 | `kb.py` | 查询 CLI |
@@ -48,7 +50,7 @@ cd docs && python3 -m http.server 8080
 - `node_topics` 卡片在主题中的位置：`node_id`、`section_id`、`position`（每张卡只归一个章节）
 - `aliases` 别名；`tags` + `node_tags` 标签
 - `edges` 关系：`derives/supports/refutes/depends/applies_to/illustrates/critiques/proposes/asserts/predicts/offers/contradicts/part_of/related`
-- `sources` 出处（三场直播纪要）；`citations` 卡片↔出处（小节级 `locator`）
+- `sources` 出处（四场直播纪要与思维导图）；`citations` 卡片↔出处（小节级 `locator`）
 - `revisions` 修订快照（预留）
 - `nodes_fts` FTS5 trigram 全文索引（标题/陈述/正文/边界），触发器自动同步
 - `meta` 版本与构建信息

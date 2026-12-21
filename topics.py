@@ -2,7 +2,7 @@
 """四个主题与章节编排。
 
 每张卡片只归入一个章节；章节顺序即阅读逻辑。
-所有卡片均来自用户提供的三场直播 AI 纪要。
+所有卡片均来自用户提供的直播 AI 纪要与思维导图。
 """
 
 TOPICS = [
@@ -54,13 +54,13 @@ TOPICS = [
     dict(
         slug="ideology",
         title="人的意识形态",
-        subtitle="人设 · AI 与意识 · 认知与选择",
-        description="三场直播背后的讲者人设与世界观：『运势—经济—AI』的混合叙事、AI 已介入意识与正在实体化的判断、传承与 AI 的隔离、信息差与教育观，以及关于移居、职业与人生的选择。",
-        logic="人设总览 → AI 与传承 → 认知与教育 → 国家与人生选择",
+        subtitle="人设 · AI 与传承 · 认知与思维 · 海外选择",
+        description="四场直播背后的讲者人设与世界观：『运势—经济—AI』的混合叙事、AI 已介入意识与正在实体化的判断、传承与 AI 的隔离、信息差与教育观、社会观察与思维批判、海外发展与身份规划，以及身体与精力管理。",
+        logic="人设总览 → AI 与传承 → 认知与教育 → 社会观察 → 海外发展与身份规划 → 身体与精力",
         sections=[
             dict(
                 title="人设与总览：这是谁在说话",
-                summary="先认识两位被标注的讲者，再看三场直播共享的叙事结构。",
+                summary="先认识两位被标注的讲者，再看四场直播共享的叙事结构。",
                 cards=[
                     "livestream-worldview",
                     "person-huang-laoban",
@@ -79,20 +79,47 @@ TOPICS = [
             ),
             dict(
                 title="认知、教育与信息差",
-                summary="信息差、学历认证与签证加分，构成他对『知道什么、去哪里』的判断。",
+                summary="信息差、学历认证、签证加分与读书方法，构成他对『知道什么、读什么、去哪里』的判断。",
                 cards=[
                     "claim-information-gap",
                     "claim-school-accreditation",
                     "claim-visa-cert-cost",
+                    "claim-reading-cognition",
                 ],
             ),
             dict(
-                title="国家与人生选择",
-                summary="移居哪里、做什么职业、如何看不同国家的底色，都是这套世界观的延伸。",
+                title="社会观察与思维批判",
+                summary="群体心理、服从性测试、独立思考与道德绑架：讲者对社会舆论与个人判断的观察。",
+                cards=[
+                    "claim-group-psychology",
+                    "claim-obedience-test",
+                    "claim-independent-thinking",
+                    "claim-anti-moral-kidnapping",
+                    "claim-name-career",
+                ],
+            ),
+            dict(
+                title="海外发展与身份规划",
+                summary="移居哪里、如何获取身份、就业市场的真实门槛，以及不同国家/地区的底色与选择。",
                 cards=[
                     "term-sakura-eagle",
                     "claim-japan-over-us",
+                    "claim-overseas-destination-choice",
+                    "claim-greater-china-region-compare",
+                    "claim-35-slots-identity-window",
+                    "claim-high-skill-visa-threshold",
+                    "claim-language-school-blocked",
+                    "claim-employment-reality",
                     "claim-sales-career",
+                ],
+            ),
+            dict(
+                title="身体与精力管理",
+                summary="讲者对训练数据、男性健康与高强度直播作息的自我管理。",
+                cards=[
+                    "claim-strength-metrics",
+                    "claim-leg-training-health",
+                    "claim-live-schedule-risk",
                 ],
             ),
         ],
@@ -100,9 +127,9 @@ TOPICS = [
     dict(
         slug="economy-business",
         title="经济商业",
-        subtitle="货币债务 · 投资 · 创业融资 · 服务变现",
-        description="从货币与债务的底层解释出发，进入资产选择、创业融资、职业与金融认知，最后落到讲者的付费产品与定价方式。",
-        logic="货币与债务 → 投资与资产 → 创业与融资 → 职业与金融认知 → 付费服务与定价",
+        subtitle="货币债务 · 投资 · 创业融资 · 搞钱实战 · 服务变现",
+        description="从货币与债务的底层解释出发，进入资产选择、创业融资、搞钱思维与商业实战、职业与金融认知，最后落到讲者的付费产品与定价方式。",
+        logic="货币与债务 → 投资与资产 → 创业与融资 → 搞钱思维与商业实战 → 职业与金融认知 → 付费服务与定价",
         sections=[
             dict(
                 title="货币与债务：钱从哪里来",
@@ -143,6 +170,18 @@ TOPICS = [
                 ],
             ),
             dict(
+                title="搞钱思维与商业实战",
+                summary="AI 内容变现、私域付费、城市生存法则、社交消费与『接受平庸或承担风险』的务实选择。",
+                cards=[
+                    "claim-ai-content-niche",
+                    "practice-private-domain-paywall",
+                    "claim-guangzhou-opportunity",
+                    "claim-other-cities-limits",
+                    "claim-accept-mediocrity-or-risk",
+                    "claim-service-love-economy",
+                ],
+            ),
+            dict(
                 title="职业与金融认知",
                 summary="金融常识、宏观与 A 股、销售岗位与 F1 的商业逻辑。",
                 cards=[
@@ -153,12 +192,13 @@ TOPICS = [
             ),
             dict(
                 title="付费服务与定价：卖什么、怎么收钱",
-                summary="把知识、圈层身份与产品包装成不同价位的服务，并给出差异化定价。",
+                summary="把知识、圈层身份与产品包装成不同价位的服务，并给出交付与定价方式。",
                 cards=[
                     "term-21-persona",
                     "service-docs",
                     "service-baozhang-plan",
                     "claim-health-product",
+                    "practice-delivery-format",
                 ],
             ),
         ],
@@ -166,9 +206,9 @@ TOPICS = [
     dict(
         slug="traditional-culture",
         title="传统文化",
-        subtitle="祈福敬神 · 运势时间 · 冲喜习俗 · 命理服务",
-        description="讲者的民俗与命理实践：祈福敬神、运势与节气、冲喜与现金习俗，以及『传承』与命理收费。",
-        logic="祈福规范 → 运势与时间 → 冲喜与现金 → 传承与命理服务",
+        subtitle="祈福敬神 · 运势时间 · 流年家宅 · 命理误区 · 传承服务",
+        description="讲者的民俗与命理实践：祈福敬神、运势与节气、流年家宅、命理方法论与误区、AI 预测与排盘、冲喜与现金习俗，以及『传承』与命理收费。",
+        logic="祈福规范 → 运势与时间 → 流年家宅 → 命理误区 → AI预测 → 冲喜现金 → 传承服务",
         sections=[
             dict(
                 title="祈福与敬神：上香、拜神、家中神位",
@@ -186,6 +226,36 @@ TOPICS = [
                     "practice-fate-individual",
                     "practice-lidong-timing",
                     "pred-horse-goat-years",
+                ],
+            ),
+            dict(
+                title="流年、家宅与趋吉避凶",
+                summary="流年只是碎片，家宅与长辈状况会拖累个人运势；预防可降低损失，但趋吉避凶有能量上限。",
+                cards=[
+                    "claim-fleeting-fortune-not-full-script",
+                    "claim-family-fortune-affects-career",
+                    "claim-prevention-lowers-loss",
+                    "claim-fortune-energy-limit",
+                ],
+            ),
+            dict(
+                title="命理实践与误区",
+                summary="属相姓氏冲突靠实战推演，易经自学易误导，中医与八字互为表里。",
+                cards=[
+                    "claim-prediction-method-priority",
+                    "claim-sensitive-name-prediction",
+                    "claim-yijing-misleading",
+                    "claim-tcm-bazi-link",
+                ],
+            ),
+            dict(
+                title="AI预测与排盘",
+                summary="讲者认为 AI 语言不可理解，只能用传统文化预测；同时警惕 AI 排盘与喂料。",
+                cards=[
+                    "claim-ai-unpredictable-language",
+                    "claim-ai-bazi-prediction",
+                    "claim-ai-chart-tool-ranking",
+                    "practice-no-ai-feeding",
                 ],
             ),
             dict(

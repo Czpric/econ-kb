@@ -9,9 +9,16 @@
 3. **经济商业** — 货币债务、投资资产、创业融资、搞钱实战、职业金融认知、付费服务定价
 4. **传统文化** — 祈福敬神、运势时间、流年家宅、命理误区、AI 预测、冲喜现金、祭祀与墓地
 
-全书整理为《开悟》，四个主题作为四篇、共 33 章，按书籍式章节展开；原始资料卡片退到独立附录。当前为 **SQLite + FTS5** 单文件库，网站为 **GitHub Pages** 静态站。
+全书整理为《开悟》，四个主题作为四篇、共 33 章，按书籍式章节展开；原始资料卡片退到独立附录。后端固定为 **Python + FastAPI + SQLite**，前端固定为原生 **HTML + CSS + JS**；GitHub Pages 保留静态镜像。
 
 最近更新：2026-12-10 直播答疑，新增 34 张卡；2026-12-21 纠正人物身份（主播袁天罡K，黄老板=黄仁勋），加入袁天罡K手写笔记、帖文与截图两批。当前共 158 张卡、218 条关系、10 个出处、33 个章节。
+
+## 技术栈（固定）
+
+- 后端：Python + FastAPI + SQLite（SQLite + FTS5 单文件库）
+- 前端：原生 HTML + CSS + JS
+- 不引入 React / Vue / Next / Node 后端等其他框架
+- GitHub Pages 只发布 `docs/` 静态镜像；本地或服务器由 FastAPI 同源提供前端与 `/api` 数据
 
 ## 快速开始
 
@@ -29,6 +36,12 @@ python3 kb.py list --status draft
 python3 export_site.py
 cd docs && python3 -m http.server 8080
 # 浏览器打开 http://127.0.0.1:8080
+
+# 启动 FastAPI 后端（与同一份前端同源）
+pip install -r requirements.txt
+python3 build.py                 # 如数据库尚未生成
+uvicorn server:app --host 127.0.0.1 --port 8000
+# 浏览器打开 http://127.0.0.1:8000
 ```
 
 ## 文件
@@ -43,8 +56,10 @@ cd docs && python3 -m http.server 8080
 | `build.py` | 删库重建并校验每张卡都归入主题 |
 | `kb.py` | 查询 CLI |
 | `export_site.py` | 把数据库导出为 `docs/data/`（索引 / 章节 / 卡片 / 搜索索引） |
+| `server.py` | FastAPI 后端：同源提供前端静态资源与 `/api` 接口 |
+| `requirements.txt` | FastAPI / Uvicorn 依赖 |
 | `book/` | 《开悟》书稿 Markdown（四篇 33 章 + 各篇导读） |
-| `docs/` | GitHub Pages 静态站点 |
+| `docs/` | GitHub Pages 静态站点；FastAPI 模式下作为前端静态资源 |
 | `econ_kb.db` | 生成的数据库 |
 
 ## 表结构
@@ -91,7 +106,7 @@ python3 build.py && python3 export_site.py
 - **首页**：《开悟》封面 + 四篇目录（每篇列出章节与主旨）
 - **篇页**：篇名、本篇线索、章节列表（含每章要点）
 - **章节页**：按「一句话主旨 → 本章导读 → 核心要点 → 正文 → 关键术语 → 下一章衔接」呈现书稿，附上一章/下一章导航
-- **资料卡片附录**：全书 164 张原始卡片，可按篇、章节筛选
+- **资料卡片附录**：全书 158 张原始卡片，可按篇、章节筛选
 - **搜索**：同时搜索书稿章节与资料卡片
 
 数据按需加载：
@@ -100,6 +115,14 @@ python3 build.py && python3 export_site.py
 - 进入章节时加载 `docs/data/chapters/<slug>.json`
 - 打开资料卡片附录、卡片详情或搜索时加载 `docs/data/library.json`
 - 首次搜索时加载 `docs/data/search-index.json`
+
+FastAPI 接口（与静态数据同结构）：
+
+- `GET /api/health`
+- `GET /api/index`
+- `GET /api/library`
+- `GET /api/search-index`
+- `GET /api/chapters/{slug}`
 
 更新线上网站：
 

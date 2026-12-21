@@ -141,7 +141,7 @@ def load_book():
     return chapters
 
 
-def export(db_path: Path = DB_PATH, out_dir: Path = DATA_DIR) -> None:
+def build_payloads(db_path: Path = DB_PATH):
     if not db_path.exists():
         raise SystemExit(f"数据库不存在: {db_path}，先运行 python3 build.py")
     conn = sqlite3.connect(db_path)
@@ -276,6 +276,12 @@ def export(db_path: Path = DB_PATH, out_dir: Path = DATA_DIR) -> None:
     library_data = {"nodes": nodes, "edges": edges}
     search_data = {"chapters": search_entries}
 
+    return index_data, library_data, search_data, chapter_files, meta
+
+
+def export(db_path: Path = DB_PATH, out_dir: Path = DATA_DIR) -> None:
+    index_data, library_data, search_data, chapter_files, meta = build_payloads(db_path)
+
     def write_json(path: Path, payload) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -301,7 +307,7 @@ def export(db_path: Path = DB_PATH, out_dir: Path = DATA_DIR) -> None:
           f"章节 {len(chapter_files)} 个 / {chapter_bytes / 1024:.1f} KB，"
           f"卡片 {library_path.stat().st_size / 1024:.1f} KB，"
           f"搜索 {search_path.stat().st_size / 1024:.1f} KB")
-    print(f"  节点 {meta['node_count']} · 关系 {meta['edge_count']} · 出处 {meta['source_count']} · 主题 {meta['topic_count']} · 章节 {chapter_count}")
+    print(f"  节点 {meta['node_count']} · 关系 {meta['edge_count']} · 出处 {meta['source_count']} · 主题 {meta['topic_count']} · 章节 {meta['chapter_count']}")
 
 
 if __name__ == "__main__":

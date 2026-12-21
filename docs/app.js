@@ -23,6 +23,20 @@
   };
 
   const state = { q: '', appendixPart: '', appendixChapter: '' };
+  const API_MODE = !!document.querySelector('meta[name="kb-api"]');
+  const DATA_PATHS = API_MODE
+    ? {
+        index: './api/index',
+        library: './api/library',
+        search: './api/search-index',
+        chapter: (slug) => `./api/chapters/${encodeURIComponent(slug)}`
+      }
+    : {
+        index: './data/index.json',
+        library: './data/library.json',
+        search: './data/search-index.json',
+        chapter: (slug) => `./data/chapters/${encodeURIComponent(slug)}.json`
+      };
   let DATA = { meta: null, book: null, nodes: [], edges: [] };
   let lastListHash = '#/';
   let routeSeq = 0;
@@ -84,7 +98,7 @@
   function ensureLibrary() {
     if (libraryLoaded) return Promise.resolve();
     if (!libraryPromise) {
-      libraryPromise = fetchJSON('./data/library.json').then((data) => {
+      libraryPromise = fetchJSON(DATA_PATHS.library).then((data) => {
         DATA.nodes = data.nodes || [];
         DATA.edges = data.edges || [];
         indexLibrary();
@@ -100,7 +114,7 @@
   function ensureSearchIndex() {
     if (searchIndexLoaded) return Promise.resolve();
     if (!searchIndexPromise) {
-      searchIndexPromise = fetchJSON('./data/search-index.json').then((data) => {
+      searchIndexPromise = fetchJSON(DATA_PATHS.search).then((data) => {
         for (const entry of data.chapters || []) {
           const info = chapterBySlug.get(entry.slug);
           if (info) info.chapter._search = String(entry.text || '').toLowerCase();
@@ -117,7 +131,7 @@
   function loadChapterBody(slug) {
     if (chapterBodyCache.has(slug)) return Promise.resolve(chapterBodyCache.get(slug));
     if (chapterBodyPromises.has(slug)) return chapterBodyPromises.get(slug);
-    const promise = fetchJSON(`./data/chapters/${encodeURIComponent(slug)}.json`)
+    const promise = fetchJSON(DATA_PATHS.chapter(slug))
       .then((data) => {
         const body = data.body_html || '';
         chapterBodyCache.set(slug, body);
@@ -754,7 +768,7 @@
   async function init() {
     setupTheme();
     try {
-      DATA = await fetchJSON('./data/index.json');
+      DATA = await fetchJSON(DATA_PATHS.index);
     } catch (err) {
       els.homeView.hidden = false;
       els.toc.innerHTML = `<p class="empty">数据加载失败：${esc(err.message)}<br>请通过 HTTP 访问本站点（本地 python3 -m http.server）。</p>`;

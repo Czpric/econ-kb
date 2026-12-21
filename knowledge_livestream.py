@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 """直播语料卡片：来自用户提供的四场直播 AI 纪要与思维导图（2026-11 / 2026-12-10）。
 
+主播为袁天罡K（用户补充说明）；『黄老板』指黄仁勋，不是主播。
 全部以 draft 入库，内容为讲者观点/做法/预测，不代表已核实事实。
 对应原始文件：
-- 黄老板直播谈经济常识与AI短剧创业：export_1795949301393.md（转写 export_1795949278786.md）
+- 直播谈经济常识与AI短剧创业（原纪要标题误标为黄老板）：export_1795949301393.md（转写 export_1795949278786.md）
 - 主播直播谈债务本质与YouTube规划：export_1795949037993.md（转写 export_1795948945810.md）
 - 袁天罡直播谈时政预测与AI实体化：export_1795862569196.md（转写 export_1795862326733.md，另有一份重复副本 export_1795862521225.md）
-- 2026-12-10 直播答疑：export_1797859180649.md（转写 export_1797859148250.md，另有思维导图 export_1797859180649 同批次图片）
+- 2026-12-10 直播答疑：export_1797859180649.md（转写 export_1797859148250.md，另有同批次思维导图图片）
 """
 
 D1 = "live-huang-econ-ai"
@@ -14,28 +15,32 @@ D2 = "live-debt-youtube"
 D3 = "live-yuan-politics-ai"
 D4 = "live-1210-qa"
 DM = "live-1210-mindmap"
+U1 = "user-clarify-20261221"
 
 SOURCES = {
-    D1: dict(kind="summary", title="黄老板直播谈经济常识与AI短剧创业（AI纪要）",
-             author="直播主讲人（纪要标注：黄老板）", year=2026, publisher="用户导出 Markdown",
+    D1: dict(kind="summary", title="袁天罡K直播谈经济常识与AI短剧创业（AI纪要）",
+             author="直播主播（袁天罡K）", year=2026, publisher="用户导出 Markdown",
              license="private",
-             note="文件 export_1795949301393.md；原始转写 export_1795949278786.md；导出时间约 2026-11"),
-    D2: dict(kind="summary", title="主播直播谈债务本质与YouTube规划（AI纪要）",
-             author="直播主讲人", year=2026, publisher="用户导出 Markdown",
+             note="原纪要标题误标为『黄老板直播…』；用户澄清黄老板是黄仁勋、不是主播，主播为袁天罡K。文件 export_1795949301393.md；原始转写 export_1795949278786.md；导出时间约 2026-11"),
+    D2: dict(kind="summary", title="袁天罡K直播谈债务本质与YouTube规划（AI纪要）",
+             author="直播主播（袁天罡K）", year=2026, publisher="用户导出 Markdown",
              license="private",
-             note="文件 export_1795949037993.md；原始转写 export_1795948945810.md；导出时间约 2026-11"),
-    D3: dict(kind="summary", title="袁天罡直播谈时政预测与AI实体化（AI纪要）",
-             author="直播讲者（自称袁天罡）", year=2026, publisher="用户导出 Markdown",
+             note="原纪要未署主播名；用户澄清主播为袁天罡K。文件 export_1795949037993.md；原始转写 export_1795948945810.md；导出时间约 2026-11"),
+    D3: dict(kind="summary", title="袁天罡K直播谈时政预测与AI实体化（AI纪要）",
+             author="直播主播（袁天罡K）", year=2026, publisher="用户导出 Markdown",
              license="private",
-             note="文件 export_1795862569196.md（副本 export_1795862521225.md）；原始转写 export_1795862326733.md；导出时间约 2026-11"),
-    D4: dict(kind="summary", title="直播答疑：赴日发展、AI预测与运势服务（AI纪要）",
-             author="直播主讲人", year=2026, publisher="用户导出 Markdown",
+             note="转写中讲者自称『袁天罡』；用户澄清主播为袁天罡K。文件 export_1795862569196.md（副本 export_1795862521225.md）；原始转写 export_1795862326733.md；导出时间约 2026-11"),
+    D4: dict(kind="summary", title="袁天罡K直播答疑：赴日发展、AI预测与运势服务（AI纪要）",
+             author="直播主播（袁天罡K）", year=2026, publisher="用户导出 Markdown",
              license="private",
              note="2026-12-10 直播；文件 export_1797859180649.md；原始转写 export_1797859148250.md"),
     DM: dict(kind="summary", title="2026-12-10 直播核心观点与答疑总结（思维导图）",
              author="用户提供", year=2026, publisher="用户上传图片",
              license="private",
              note="思维导图四个分支：海外发展与身份规划 / 搞钱思维与商业实战 / 传统文化与命理认知 / 社会观察与思维批判"),
+    U1: dict(kind="other", title="用户补充说明：人物身份纠正",
+             author="用户", year=2026, publisher="对话补充", license="private",
+             note="黄老板是黄仁勋，不是主播；主播为袁天罡K"),
 }
 
 
@@ -59,19 +64,19 @@ NODES = [
                     (D3, "AI实体化趋势与基建推动判断"), (D4, "AI内容变现与商业逻辑")]),
 
     # ---------------- 人物 ----------------
-    card("person-huang-laoban", "person", "黄老板（直播主讲人）",
-         "多场直播纪要中的主讲人/被提及人物，内容涉及命理、经济、AI、创业与个人成长。",
-         body="前两份纪要分别以『黄老板』和『主播』称呼主讲人；第二份纪要中讲者又以第三人称提到黄老板（属兔、人设塑造）。是否为同一人、讲者真实身份均未核实，按语料原样保留。",
-         boundary="身份、背景与主张真实性未核实；以纪要标注为准。",
-         importance=3, aliases=["黄老板"], tags=["人物", "直播语料"],
-         citations=[(D1, "运势服务反馈与辛苦费争议"), (D2, "账号运营现状与YouTube规划")]),
+    card("person-yuan-tiangang", "person", "袁天罡K（直播主播）",
+         "四场直播的主播；用户澄清主播为袁天罡K，而非黄老板。",
+         body="用户补充说明：主播为袁天罡K。此前三份纪要中的『主讲人/黄老板』标注有误；转写中讲者曾自称『袁天罡』，与用户所称『袁天罡K』视为同一主播名号。2026-12-10 的直播答疑在运势、AI预测、会社/身份安排等话题上与该人设一致。",
+         boundary="主播身份以用户补充说明为准；与历史人物袁天罡无关。",
+         importance=4, aliases=["袁天罡K", "袁天罡", "主播"], tags=["人物", "直播语料"],
+         citations=[(U1, "用户补充说明"), (D3, "账号运营现状与内容发布情况"), (D4, "赴日就业窗口与身份获取条件")]),
 
-    card("person-yuan-tiangang", "person", "袁天罡（讲者自称）",
-         "第三场直播讲者自称的名号；内容涉及时政预测、AI实体化、付费保障计划与后续答疑。",
-         body="转写中讲者称『袁天罡是谁我呀』，并提到『袁天罡K那个K是假的』。2026-12-10 的直播答疑在运势、AI预测、会社/身份安排等话题上与该人设一致，暂按同一人设归属，未核实。",
-         boundary="仅为直播名号，与历史人物袁天罡无关；2026-12-10 场次的主讲人身份未在纪要中明确标注。",
-         importance=3, aliases=["袁天罡"], tags=["人物", "直播语料"],
-         citations=[(D3, "账号运营现状与内容发布情况"), (D4, "赴日就业窗口与身份获取条件")]),
+    card("person-huang-renxun", "person", "黄仁勋（黄老板）",
+         "英伟达（NVIDIA）创始人兼 CEO；直播语料中的『黄老板』指他，不是直播主播。",
+         body="用户补充说明：黄老板是黄仁勋，不是主播。此前 AI 纪要标题把主讲人标注为『黄老板』，导致误读；本库已将四场直播内容全部归属主播袁天罡K。",
+         boundary="本库未收录关于黄仁勋本人的具体观点；此卡仅用于身份澄清。",
+         importance=2, aliases=["黄老板", "黄仁勋", "Jensen Huang"], tags=["人物", "身份澄清"],
+         citations=[(U1, "用户补充说明")]),
 
     # ---------------- 术语 / 黑话 ----------------
     card("term-server", "term", "服务器",
@@ -362,7 +367,7 @@ NODES = [
 
     card("pred-horse-goat-years", "prediction", "马年与羊年双重打击",
          "讲者称马年和羊年构成双重打击，马年事件仅为预热，『憋了坨大的在羊年』；贵州被点名为受影响区域。",
-         body="并用『马年烟头是信号弹，羊年见人就干』『黄老板属兔，与马年破太岁』等说法串联时间节点。",
+         body="并用『马年烟头是信号弹，羊年见人就干』『黄老板（黄仁勋）属兔，与马年破太岁』等说法串联时间节点。",
          boundary="命理式预测，未验证；不构成事实陈述。",
          importance=2, aliases=["马年羊年"], tags=["预测", "命理"],
          citations=[(D2, "传统文化实践与冲喜习俗"), (D3, "地方财政崩溃预警与民生压力传导")],
@@ -820,9 +825,9 @@ EDGES = []
 
 # 人物 → 观点/术语/做法/服务
 for slug in _ASSERT_D1:
-    EDGES.append(("person-huang-laoban", slug, "asserts", "第一场纪要"))
+    EDGES.append(("person-yuan-tiangang", slug, "asserts", "第一场纪要"))
 for slug in _ASSERT_D2:
-    EDGES.append(("person-huang-laoban", slug, "asserts", "第二场纪要"))
+    EDGES.append(("person-yuan-tiangang", slug, "asserts", "第二场纪要"))
 for slug in _ASSERT_D3:
     EDGES.append(("person-yuan-tiangang", slug, "asserts", "第三场纪要"))
 for slug in _ASSERT_D4:
@@ -830,22 +835,20 @@ for slug in _ASSERT_D4:
 
 # 人物 → 服务（提供）
 EDGES += [
-    ("person-huang-laoban", "service-fortune-telling", "offers", ""),
-    ("person-huang-laoban", "service-docs", "offers", ""),
+    ("person-yuan-tiangang", "service-fortune-telling", "offers", ""),
+    ("person-yuan-tiangang", "service-docs", "offers", ""),
     ("person-yuan-tiangang", "service-baozhang-plan", "offers", ""),
     ("person-yuan-tiangang", "service-civil-servant-fortune", "offers", ""),
 ]
 
 # 人物 → 预测
-for p, s in [("person-huang-laoban", "pred-currency-credit-decline"),
-             ("person-huang-laoban", "pred-tech-crash"),
-             ("person-huang-laoban", "pred-aliens-contact"),
-             ("person-huang-laoban", "pred-horse-goat-years"),
-             ("person-yuan-tiangang", "pred-local-finance-crash"),
-             ("person-yuan-tiangang", "pred-horse-goat-years"),
-             ("person-yuan-tiangang", "pred-four-yuan"),
+for p, s in [("person-yuan-tiangang", "pred-currency-credit-decline"),
              ("person-yuan-tiangang", "pred-tech-crash"),
-             ("person-yuan-tiangang", "pred-aliens-contact")]:
+             ("person-yuan-tiangang", "pred-aliens-contact"),
+             ("person-yuan-tiangang", "pred-horse-goat-years"),
+             ("person-yuan-tiangang", "pred-local-finance-crash"),
+             ("person-yuan-tiangang", "pred-four-yuan"),
+             ]:
     EDGES.append((p, s, "predicts", ""))
 
 # 卡片之间的关联

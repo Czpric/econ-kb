@@ -55,16 +55,16 @@ TOPICS = [
         slug="ideology",
         title="人的意识形态",
         subtitle="人设 · AI 与传承 · 认知与思维 · 海外选择",
-        description="四场直播背后的讲者人设与世界观：『运势—经济—AI』的混合叙事、AI 已介入意识与正在实体化的判断、传承与 AI 的隔离、信息差与教育观、社会观察与思维批判、海外发展与身份规划，以及身体与精力管理。",
+        description="主播袁天罡K的四场直播背后的世界观：『运势—经济—AI』的混合叙事、AI 已介入意识与正在实体化的判断、传承与 AI 的隔离、信息差与教育观、社会观察与思维批判、海外发展与身份规划，以及身体与精力管理。",
         logic="人设总览 → AI 与传承 → 认知与教育 → 社会观察 → 海外发展与身份规划 → 身体与精力",
         sections=[
             dict(
-                title="人设与总览：这是谁在说话",
-                summary="先认识两位被标注的讲者，再看四场直播共享的叙事结构。",
+                title="人物关系与总览：谁在说话、谁不是主播",
+                summary="先厘清主播袁天罡K与『黄老板』黄仁勋的身份，再看四场直播共享的叙事结构。",
                 cards=[
                     "livestream-worldview",
-                    "person-huang-laoban",
                     "person-yuan-tiangang",
+                    "person-huang-renxun",
                 ],
             ),
             dict(

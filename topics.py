@@ -1,0 +1,211 @@
+# -*- coding: utf-8 -*-
+"""四个主题与章节编排。
+
+每张卡片只归入一个章节；章节顺序即阅读逻辑。
+所有卡片均来自用户提供的三场直播 AI 纪要。
+"""
+
+TOPICS = [
+    dict(
+        slug="politics-economy",
+        title="政治与经济关系",
+        subtitle="国家信用 · 税负就业 · 权力周期",
+        description="讲者把国家当作一个需要维护信用的『服务器』：汇率是信誉，税负与中小微企业是价值来源，地方财政与政治周期是时间轴。本主题按『信用 → 税负与就业 → 权力周期 → 个体应对』展开。",
+        logic="国家信用 → 税负与就业 → 权力与周期 → 个体应对",
+        sections=[
+            dict(
+                title="国家信用：汇率、风险与货币公信力",
+                summary="先把国家拟人化为『服务器』，用信誉解释汇率、风险溢价与货币公信力。",
+                cards=[
+                    "term-server",
+                    "claim-exchange-rate-credit",
+                    "claim-risk-premium-credit",
+                    "pred-currency-credit-decline",
+                ],
+            ),
+            dict(
+                title="税负、企业与就业：价值从哪里来",
+                summary="从税制体验推到中小微企业的就业地位，再引出需求不足与地方财政压力。",
+                cards=[
+                    "claim-tax-gross",
+                    "claim-sme-core",
+                    "claim-demand-weak",
+                    "pred-local-finance-crash",
+                ],
+            ),
+            dict(
+                title="权力格局与历史周期",
+                summary="把政治人物更替与历史类比放在同一条时间线上。",
+                cards=[
+                    "pred-four-yuan",
+                    "claim-history-repeat",
+                ],
+            ),
+            dict(
+                title="个体应对：家庭财政与国家底色",
+                summary="宏观压力落到个人：先看家庭账本，再判断一个国家的底色。",
+                cards=[
+                    "practice-family-finance-talk",
+                    "claim-country-bottom-line",
+                ],
+            ),
+        ],
+    ),
+    dict(
+        slug="ideology",
+        title="人的意识形态",
+        subtitle="人设 · AI 与意识 · 认知与选择",
+        description="三场直播背后的讲者人设与世界观：『运势—经济—AI』的混合叙事、AI 已介入意识与正在实体化的判断、传承与 AI 的隔离、信息差与教育观，以及关于移居、职业与人生的选择。",
+        logic="人设总览 → AI 与传承 → 认知与教育 → 国家与人生选择",
+        sections=[
+            dict(
+                title="人设与总览：这是谁在说话",
+                summary="先认识两位被标注的讲者，再看三场直播共享的叙事结构。",
+                cards=[
+                    "livestream-worldview",
+                    "person-huang-laoban",
+                    "person-yuan-tiangang",
+                ],
+            ),
+            dict(
+                title="AI、意识与传承",
+                summary="AI 不只是工具，而是被讲者视为已介入意识、正在实体化的存在；因此传承必须与 AI 隔离。",
+                cards=[
+                    "claim-ai-in-consciousness",
+                    "claim-ai-physicalization",
+                    "practice-no-ai-upload",
+                    "pred-aliens-contact",
+                ],
+            ),
+            dict(
+                title="认知、教育与信息差",
+                summary="信息差、学历认证与签证加分，构成他对『知道什么、去哪里』的判断。",
+                cards=[
+                    "claim-information-gap",
+                    "claim-school-accreditation",
+                    "claim-visa-cert-cost",
+                ],
+            ),
+            dict(
+                title="国家与人生选择",
+                summary="移居哪里、做什么职业、如何看不同国家的底色，都是这套世界观的延伸。",
+                cards=[
+                    "term-sakura-eagle",
+                    "claim-japan-over-us",
+                    "claim-sales-career",
+                ],
+            ),
+        ],
+    ),
+    dict(
+        slug="economy-business",
+        title="经济商业",
+        subtitle="货币债务 · 投资 · 创业融资 · 服务变现",
+        description="从货币与债务的底层解释出发，进入资产选择、创业融资、职业与金融认知，最后落到讲者的付费产品与定价方式。",
+        logic="货币与债务 → 投资与资产 → 创业与融资 → 职业与金融认知 → 付费服务与定价",
+        sections=[
+            dict(
+                title="货币与债务：钱从哪里来",
+                summary="先给出一套关于债务、货币与信誉的底层解释，再谈加密资产的位置。",
+                cards=[
+                    "claim-global-debt",
+                    "claim-money-is-debt",
+                    "claim-money-credit",
+                    "claim-crypto-no-credit",
+                    "claim-crypto-dark",
+                ],
+            ),
+            dict(
+                title="投资与资产：黄金、纳指、科技股与油价",
+                summary="把货币判断落到具体资产：避险、定投、风险承受力与通胀感知。",
+                cards=[
+                    "term-yellow-fish",
+                    "claim-gold-not-safe",
+                    "claim-nasdaq-risks",
+                    "claim-oil-gold",
+                    "pred-tech-crash",
+                    "practice-risk-tolerance-test",
+                    "practice-no-all-in",
+                    "practice-oil-cost-inflation",
+                ],
+            ),
+            dict(
+                title="创业与融资：项目、市场与退出",
+                summary="从海外 AI 短剧机会、『融资就是借』到匠人模式，构成一套带争议的创业观。",
+                cards=[
+                    "claim-financing-is-borrowing",
+                    "practice-financing-fame",
+                    "practice-failure-attribution",
+                    "claim-ai-short-drama-overseas",
+                    "claim-ai-games-bad",
+                    "claim-selling-courses-dead",
+                    "claim-craftsman-mode",
+                ],
+            ),
+            dict(
+                title="职业与金融认知",
+                summary="金融常识、宏观与 A 股、销售岗位与 F1 的商业逻辑。",
+                cards=[
+                    "claim-financial-literacy",
+                    "claim-macro-vs-a-share",
+                    "claim-f1-sponsor",
+                ],
+            ),
+            dict(
+                title="付费服务与定价：卖什么、怎么收钱",
+                summary="把知识、圈层身份与产品包装成不同价位的服务，并给出差异化定价。",
+                cards=[
+                    "term-21-persona",
+                    "service-docs",
+                    "service-baozhang-plan",
+                    "claim-health-product",
+                ],
+            ),
+        ],
+    ),
+    dict(
+        slug="traditional-culture",
+        title="传统文化",
+        subtitle="祈福敬神 · 运势时间 · 冲喜习俗 · 命理服务",
+        description="讲者的民俗与命理实践：祈福敬神、运势与节气、冲喜与现金习俗，以及『传承』与命理收费。",
+        logic="祈福规范 → 运势与时间 → 冲喜与现金 → 传承与命理服务",
+        sections=[
+            dict(
+                title="祈福与敬神：上香、拜神、家中神位",
+                summary="从姿势到场所，讲者给出一套可操作的祈福规范。",
+                cards=[
+                    "practice-incense-overhead",
+                    "practice-worship-any-deity",
+                    "practice-home-altar",
+                ],
+            ),
+            dict(
+                title="运势与时间：个体化、节气与生肖",
+                summary="运势不是批量计算，而要按个体、节气与生肖年份判断。",
+                cards=[
+                    "practice-fate-individual",
+                    "practice-lidong-timing",
+                    "pred-horse-goat-years",
+                ],
+            ),
+            dict(
+                title="冲喜与现金习俗",
+                summary="冲喜不限婚嫁，关键是实体红包与随身现金。",
+                cards=[
+                    "practice-chongxi-cash",
+                    "practice-carry-cash",
+                ],
+            ),
+            dict(
+                title="传承与命理服务",
+                summary="讲者自称的传承，与围绕命理形成的收费服务。",
+                cards=[
+                    "term-inheritance",
+                    "term-hardship-fee",
+                    "service-fortune-telling",
+                    "service-civil-servant-fortune",
+                ],
+            ),
+        ],
+    ),
+]

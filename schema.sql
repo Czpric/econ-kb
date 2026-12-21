@@ -47,6 +47,36 @@ CREATE TABLE IF NOT EXISTS node_tags (
   PRIMARY KEY (node_id, tag_id)
 );
 
+-- 主题 → 章节 → 卡片（点进主题后的逻辑阅读顺序）
+CREATE TABLE IF NOT EXISTS topics (
+  id          INTEGER PRIMARY KEY,
+  slug        TEXT NOT NULL UNIQUE,
+  title       TEXT NOT NULL,
+  subtitle    TEXT NOT NULL DEFAULT '',
+  description TEXT NOT NULL DEFAULT '',
+  logic       TEXT NOT NULL DEFAULT '',
+  sort_order  INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS sections (
+  id        INTEGER PRIMARY KEY,
+  topic_id  INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE,
+  title     TEXT NOT NULL,
+  summary   TEXT NOT NULL DEFAULT '',
+  position  INTEGER NOT NULL DEFAULT 0,
+  UNIQUE(topic_id, position)
+);
+CREATE INDEX IF NOT EXISTS idx_sections_topic ON sections(topic_id);
+
+CREATE TABLE IF NOT EXISTS node_topics (
+  node_id    INTEGER NOT NULL REFERENCES nodes(id) ON DELETE CASCADE,
+  section_id INTEGER NOT NULL REFERENCES sections(id) ON DELETE CASCADE,
+  position   INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (node_id, section_id),
+  UNIQUE (node_id)
+);
+CREATE INDEX IF NOT EXISTS idx_node_topics_section ON node_topics(section_id);
+
 -- 知识关系边
 CREATE TABLE IF NOT EXISTS edges (
   id     INTEGER PRIMARY KEY,

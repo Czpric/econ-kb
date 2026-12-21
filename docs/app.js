@@ -1,10 +1,6 @@
 (() => {
   'use strict';
 
-  const TYPE_ORDER = [
-    'concept', 'proposition', 'model', 'case', 'counterexample', 'person', 'school', 'dispute',
-    'claim', 'prediction', 'practice', 'term', 'service'
-  ];
   const TYPE_LABEL = {
     concept: '概念', proposition: '命题', model: '模型', case: '案例',
     counterexample: '反例', person: '人物', school: '学派', dispute: '争议',
@@ -26,26 +22,30 @@
     surcharge: '加价', shipping: '交付方式', '樱花': '樱花', '鹰酱': '鹰酱'
   };
 
-  const state = { q: '', type: '', status: '', tag: '' };
+  const state = { q: '' };
   let DATA = null;
+  let lastListHash = '#/';
   const bySlug = new Map();
   const outMap = new Map();
   const inMap = new Map();
+  const topicBySlug = new Map();
+  const orderMap = new Map();
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const els = {
     searchInput: $('#searchInput'),
-    statusFilter: $('#statusFilter'),
-    tagFilter: $('#tagFilter'),
-    typeChips: $('#typeChips'),
-    clearBtn: $('#clearBtn'),
-    resultCount: $('#resultCount'),
-    cardGrid: $('#cardGrid'),
-    emptyState: $('#emptyState'),
+    clearSearch: $('#clearSearch'),
+    homeView: $('#homeView'),
+    topicView: $('#topicView'),
+    searchView: $('#searchView'),
     stats: $('#stats'),
+    topicGrid: $('#topicGrid'),
     footerCount: $('#footerCount'),
     detail: $('#detail'),
     detailPanel: $('#detailPanel'),
+    searchSummary: $('#searchSummary'),
+    searchResults: $('#searchResults'),
+    emptyState: $('#emptyState'),
     randomBtn: $('#randomBtn'),
     themeBtn: $('#themeBtn')
   };
@@ -55,6 +55,11 @@
   }[c]));
 
   const stars = (n) => '★'.repeat(Math.max(0, Math.min(5, Number(n) || 0)));
+  const pad2 = (n) => String(n).padStart(2, '0');
+
+  function resetScroll() {
+    if (window.scrollY) window.scrollTo(0, 0);
+  }
 
   function setupTheme() {
     const saved = localStorage.getItem('econ-kb-theme');
@@ -76,6 +81,7 @@
       n.extra = n.extra || {};
       n._search = [
         n.title, n.statement, n.body, n.boundary, n.slug,
+        n.topic_title || '', n.section_title || '',
         ...n.aliases, ...n.tags, TYPE_LABEL[n.type] || ''
       ].join('\n').toLowerCase();
       bySlug.set(n.slug, n);
@@ -86,84 +92,152 @@
       outMap.get(e.src).push(e);
       inMap.get(e.dst).push(e);
     }
+    DATA.topics.forEach((t, ti) => {
+      const topic = Object.assign({}, t, { index: ti });
+      topicBySlug.set(t.slug, topic);
+      t.sections.forEach((sec, si) => {
+        sec.cards.forEach((slug, ci) => {
+          orderMap.set(slug, ti * 10000 + si * 100 + ci);
+        });
+      });
+    });
   }
 
   function renderStats() {
     const m = DATA.meta;
     const items = [
+      [m.topic_count, '个主题'],
       [m.node_count, '张知识卡片'],
       [m.edge_count, '条关联关系'],
-      [m.source_count, '个出处'],
-      [m.draft_count, '张草稿待审']
+      [m.source_count, '个出处']
     ];
     els.stats.innerHTML = items.map(([value, label]) =>
       `<div class="stat"><b>${esc(value)}</b><span>${esc(label)}</span></div>`).join('');
     els.footerCount.textContent = m.node_count;
   }
 
-  function typeCounts() {
-    const counts = { all: DATA.nodes.length };
-    for (const n of DATA.nodes) counts[n.type] = (counts[n.type] || 0) + 1;
-    return counts;
+  function renderTopicGrid() {
+    els.topicGrid.innerHTML = DATA.topics.map((t, i) => `
+      <a class="topic-card topic-${esc(t.slug)}" href="#/topic/${encodeURIComponent(t.slug)}">
+        <div class="topic-top">
+          <span class="topic-num">TOPIC ${pad2(i + 1)}</span>
+          <span class="topic-count">${t.count} 张卡片 · ${t.sections.length} 章</span>
+        </div>
+        <h2>${esc(t.title)}</h2>
+        <p class="topic-sub">${esc(t.subtitle)}</p>
+        <p class="topic-desc">${esc(t.description)}</p>
+        <div class="topic-logic">${esc(t.logic)}</div>
+        <div class="topic-sections">
+          ${t.sections.map((s, si) => `<span class="topic-section-chip"><b>${si + 1}</b>${esc(s.title)}</span>`).join('')}
+        </div>
+        <span class="topic-enter">进入主题 →</span>
+      </a>`).join('');
   }
 
-  function renderTypeChips() {
-    const counts = typeCounts();
-    const chips = [{ type: '', label: '全部', count: counts.all }];
-    for (const type of TYPE_ORDER) {
-      if (counts[type]) chips.push({ type, label: TYPE_LABEL[type] || type, count: counts[type] });
-    }
-    els.typeChips.innerHTML = chips.map((c) => `
-      <button class="chip${state.type === c.type ? ' active' : ''}" type="button"
-              role="tab" aria-selected="${state.type === c.type}" data-type="${esc(c.type)}">
-        ${esc(c.label)}<span class="n">${c.count}</span>
-      </button>`).join('');
-  }
-
-  function renderTagOptions() {
-    const counts = new Map();
-    for (const n of DATA.nodes) {
-      for (const tag of n.tags) counts.set(tag, (counts.get(tag) || 0) + 1);
-    }
-    const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh'));
-    els.tagFilter.innerHTML = '<option value="">全部标签</option>' +
-      tags.map(([tag, count]) => `<option value="${esc(tag)}">${esc(tag)}（${count}）</option>`).join('');
-  }
-
-  function filteredNodes() {
-    const terms = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    return DATA.nodes.filter((n) => {
-      if (state.type && n.type !== state.type) return false;
-      if (state.status && n.status !== state.status) return false;
-      if (state.tag && !n.tags.includes(state.tag)) return false;
-      if (terms.length && !terms.every((t) => n._search.includes(t))) return false;
-      return true;
-    });
-  }
-
-  function cardHTML(n) {
+  function outlineCardHTML(n, numberLabel, showTopic) {
+    if (!n) return '';
     const statusBadge = n.status && n.status !== 'published'
       ? `<span class="status ${esc(n.status)}">${esc(STATUS_LABEL[n.status] || n.status)}</span>`
       : '';
     const tags = n.tags.slice(0, 4).map((t) => `<span class="tag">${esc(t)}</span>`).join('');
+    const topicTag = showTopic && n.topic_title
+      ? `<span class="tag">${esc(n.topic_title)}</span>`
+      : '';
     return `
-      <a class="card t-${esc(n.type)}" href="#/card/${encodeURIComponent(n.slug)}">
-        <div class="card-top">
-          <span class="pill t-${esc(n.type)}">${esc(TYPE_LABEL[n.type] || n.type)}</span>
-          ${statusBadge}
-          <span class="stars" aria-label="重要度 ${n.importance}">${stars(n.importance)}</span>
-        </div>
-        <h3 class="card-title">${esc(n.title)}</h3>
-        <p class="card-statement">${esc(n.statement)}</p>
-        ${tags ? `<div class="card-foot">${tags}</div>` : ''}
+      <a class="outline-card t-${esc(n.type)}" href="#/card/${encodeURIComponent(n.slug)}">
+        <span class="outline-num">${esc(numberLabel)}</span>
+        <span class="outline-body">
+          <span class="card-top">
+            <span class="pill t-${esc(n.type)}">${esc(TYPE_LABEL[n.type] || n.type)}</span>
+            ${statusBadge}
+            <span class="stars" aria-label="重要度 ${n.importance}">${stars(n.importance)}</span>
+          </span>
+          <span class="outline-title">${esc(n.title)}</span>
+          <span class="outline-statement">${esc(n.statement)}</span>
+          ${(tags || topicTag) ? `<span class="outline-tags">${topicTag}${tags}</span>` : ''}
+        </span>
       </a>`;
   }
 
-  function renderList() {
-    const list = filteredNodes();
-    els.cardGrid.innerHTML = list.map(cardHTML).join('');
+  function showHome() {
+    els.homeView.hidden = false;
+    els.topicView.hidden = true;
+    els.searchView.hidden = true;
+    renderTopicGrid();
+    lastListHash = '#/';
+    document.title = '经济人知识库';
+  }
+
+  function showTopic(slug) {
+    const topic = topicBySlug.get(slug);
+    if (!topic) { showHome(); return; }
+    let html = `
+      <div class="topic-page topic-${esc(topic.slug)}">
+        <a class="back-link" href="#/">← 全部主题</a>
+        <p class="eyebrow">TOPIC ${pad2(topic.index + 1)} · ${topic.count} 张卡片</p>
+        <h1 class="topic-title">${esc(topic.title)}</h1>
+        <p class="topic-sub">${esc(topic.subtitle)}</p>
+        <p class="topic-desc">${esc(topic.description)}</p>
+        <div class="logic-chain">
+          <span class="logic-label">阅读逻辑</span>
+          <span class="logic-text">${esc(topic.logic)}</span>
+        </div>
+        <div class="chapter-list">`;
+    topic.sections.forEach((sec, si) => {
+      html += `
+          <section class="chapter">
+            <div class="chapter-head">
+              <span class="chapter-num">${pad2(si + 1)}</span>
+              <div class="chapter-head-text">
+                <h2>${esc(sec.title)}</h2>
+                <p>${esc(sec.summary)}</p>
+              </div>
+            </div>
+            <div class="outline-list">
+              ${sec.cards.map((s, ci) => outlineCardHTML(bySlug.get(s), `${si + 1}.${ci + 1}`, false)).join('')}
+            </div>
+          </section>`;
+    });
+    html += `
+        </div>
+      </div>`;
+    els.topicView.innerHTML = html;
+    els.homeView.hidden = true;
+    els.topicView.hidden = false;
+    els.searchView.hidden = true;
+    lastListHash = `#/topic/${topic.slug}`;
+    document.title = `${topic.title} · 经济人知识库`;
+    resetScroll();
+  }
+
+  function searchNodes(q) {
+    const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+    return DATA.nodes
+      .filter((n) => terms.every((t) => n._search.includes(t)))
+      .sort((a, b) => (orderMap.get(a.slug) ?? 999999) - (orderMap.get(b.slug) ?? 999999));
+  }
+
+  function showSearch() {
+    const q = state.q.trim();
+    const list = searchNodes(q);
+    els.searchSummary.innerHTML = `
+      <p class="eyebrow">SEARCH</p>
+      <h1 class="search-title">搜索「${esc(q)}」</h1>
+      <p class="search-meta">找到 ${list.length} 张卡片（共 ${DATA.nodes.length} 张）</p>`;
+    els.searchResults.innerHTML = list.map((n, i) => outlineCardHTML(n, pad2(i + 1), true)).join('');
     els.emptyState.hidden = list.length > 0;
-    els.resultCount.textContent = `显示 ${list.length} / ${DATA.nodes.length} 张`;
+    els.homeView.hidden = true;
+    els.topicView.hidden = true;
+    els.searchView.hidden = false;
+    document.title = `搜索：${q} · 经济人知识库`;
+    resetScroll();
+  }
+
+  function renderView() {
+    const q = state.q.trim();
+    els.clearSearch.hidden = !q;
+    if (q) { showSearch(); return; }
+    route();
   }
 
   function extraRows(extra) {
@@ -240,6 +314,9 @@
     const body = n.body
       ? `<section class="detail-section"><h3>正文</h3><p class="detail-body-text">${esc(n.body)}</p></section>`
       : '';
+    const topicLink = n.topic_slug
+      ? `<div class="detail-topic"><a href="#/topic/${encodeURIComponent(n.topic_slug)}">${esc(n.topic_title || '')}</a><span>·</span><span>${esc(n.section_title || '')}</span></div>`
+      : '';
 
     return `
       <div class="detail-top">
@@ -253,6 +330,7 @@
           <span class="stars" aria-label="重要度 ${n.importance}">${stars(n.importance)}</span>
         </div>
         <h2 class="detail-title">${esc(n.title)}</h2>
+        ${topicLink}
         <p class="detail-statement">${esc(n.statement)}</p>
         ${body}
         ${sections.join('')}
@@ -285,52 +363,71 @@
     els.detail.classList.remove('open');
     els.detail.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
-    if (document.title !== '经济人知识库') document.title = '经济人知识库';
+  }
+
+  function goBackFromDetail() {
+    if (location.hash.startsWith('#/card/')) {
+      location.hash = lastListHash || '#/';
+    } else {
+      closeDetail();
+    }
   }
 
   function route() {
-    const match = location.hash.match(/^#\/card\/(.+)$/);
-    if (match) openDetail(decodeURIComponent(match[1]));
-    else closeDetail();
+    const cardMatch = location.hash.match(/^#\/card\/(.+)$/);
+    if (cardMatch) {
+      const slug = decodeURIComponent(cardMatch[1]);
+      const n = bySlug.get(slug);
+      if (n && lastListHash === '#/' && !state.q.trim()) {
+        showTopic(n.topic_slug);
+      }
+      openDetail(slug);
+      return;
+    }
+    closeDetail();
+    if (state.q.trim()) { showSearch(); return; }
+    const topicMatch = location.hash.match(/^#\/topic\/(.+)$/);
+    if (topicMatch) {
+      const slug = decodeURIComponent(topicMatch[1]);
+      if (topicBySlug.has(slug)) { showTopic(slug); return; }
+    }
+    showHome();
+  }
+
+  function clearSearchState() {
+    state.q = '';
+    els.searchInput.value = '';
+    els.clearSearch.hidden = true;
   }
 
   function bindEvents() {
     els.searchInput.addEventListener('input', () => {
       state.q = els.searchInput.value;
-      renderList();
+      renderView();
     });
-    els.statusFilter.addEventListener('change', () => {
-      state.status = els.statusFilter.value;
-      renderList();
-    });
-    els.tagFilter.addEventListener('change', () => {
-      state.tag = els.tagFilter.value;
-      renderList();
-    });
-    els.typeChips.addEventListener('click', (ev) => {
-      const btn = ev.target.closest('.chip');
-      if (!btn) return;
-      state.type = btn.dataset.type || '';
-      renderTypeChips();
-      renderList();
-    });
-    els.clearBtn.addEventListener('click', () => {
-      state.q = ''; state.type = ''; state.status = ''; state.tag = '';
-      els.searchInput.value = '';
-      els.statusFilter.value = '';
-      els.tagFilter.value = '';
-      renderTypeChips();
-      renderList();
+    els.clearSearch.addEventListener('click', () => {
+      clearSearchState();
+      renderView();
     });
     els.randomBtn.addEventListener('click', () => {
-      let pool = filteredNodes();
-      if (!pool.length) pool = DATA.nodes;
-      if (!pool.length) return;
-      const pick = pool[Math.floor(Math.random() * pool.length)];
+      if (!DATA.nodes.length) return;
+      const pick = DATA.nodes[Math.floor(Math.random() * DATA.nodes.length)];
       location.hash = `#/card/${encodeURIComponent(pick.slug)}`;
     });
     els.detail.addEventListener('click', (ev) => {
-      if (ev.target.closest('[data-close]')) location.hash = '#/';
+      if (ev.target.closest('[data-close]')) goBackFromDetail();
+    });
+    els.detailPanel.addEventListener('click', (ev) => {
+      const topicLink = ev.target.closest('a[href^="#/topic/"]');
+      if (topicLink) clearSearchState();
+    });
+    document.querySelectorAll('a[href="#/"]').forEach((a) => {
+      a.addEventListener('click', () => {
+        if (state.q) {
+          clearSearchState();
+          renderView();
+        }
+      });
     });
     document.addEventListener('keydown', (ev) => {
       const tag = (ev.target && ev.target.tagName) || '';
@@ -341,7 +438,7 @@
         els.searchInput.select();
       }
       if (ev.key === 'Escape' && els.detail.classList.contains('open')) {
-        location.hash = '#/';
+        goBackFromDetail();
       }
     });
     window.addEventListener('hashchange', route);
@@ -354,15 +451,14 @@
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       DATA = await res.json();
     } catch (err) {
-      els.cardGrid.innerHTML = `<p class="empty">数据加载失败：${esc(err.message)}<br>请通过 HTTP 访问本站点（GitHub Pages 或本地 python3 -m http.server）。</p>`;
+      els.homeView.hidden = false;
+      els.topicGrid.innerHTML = `<p class="empty">数据加载失败：${esc(err.message)}<br>请通过 HTTP 访问本站点（GitHub Pages 或本地 python3 -m http.server）。</p>`;
       return;
     }
     indexData();
     renderStats();
-    renderTypeChips();
-    renderTagOptions();
+    renderTopicGrid();
     bindEvents();
-    renderList();
     route();
   }
 

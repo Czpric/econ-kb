@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""从 schema.sql + seed.py 重建 econ_kb.db。"""
+"""从 schema.sql + knowledge_livestream.py + topics.py 重建 econ_kb.db。"""
 import json
 import sqlite3
 import sys
@@ -10,12 +10,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from seed import NODES as SEED_NODES, SOURCES as SEED_SOURCES, EDGES as SEED_EDGES  # noqa: E402
 from knowledge_livestream import NODES as LIVE_NODES, SOURCES as LIVE_SOURCES, EDGES as LIVE_EDGES  # noqa: E402
+from topics import TOPICS  # noqa: E402
 
-SOURCES = {**SEED_SOURCES, **LIVE_SOURCES}
-NODES = SEED_NODES + LIVE_NODES
-EDGES = SEED_EDGES + LIVE_EDGES
+SOURCES = LIVE_SOURCES
+NODES = LIVE_NODES
+EDGES = LIVE_EDGES
 
 DB_PATH = HERE / "econ_kb.db"
 SCHEMA_PATH = HERE / "schema.sql"
@@ -83,15 +83,51 @@ def build(db_path: Path = DB_PATH) -> None:
             (node_ids[src], node_ids[dst], rel, note),
         )
 
+    # 主题 → 章节 → 卡片
+    assigned = {}
+    topic_count = 0
+    section_count = 0
+    for t_order, t in enumerate(TOPICS, 1):
+        cur = conn.execute(
+            """INSERT INTO topics (slug, title, subtitle, description, logic, sort_order)
+               VALUES (?,?,?,?,?,?)""",
+            (t["slug"], t["title"], t.get("subtitle", ""), t.get("description", ""),
+             t.get("logic", ""), t_order),
+        )
+        topic_id = cur.lastrowid
+        topic_count += 1
+        for s_order, sec in enumerate(t["sections"], 1):
+            cur = conn.execute(
+                "INSERT INTO sections (topic_id, title, summary, position) VALUES (?,?,?,?)",
+                (topic_id, sec["title"], sec.get("summary", ""), s_order),
+            )
+            section_id = cur.lastrowid
+            section_count += 1
+            for c_order, slug in enumerate(sec["cards"], 1):
+                if slug not in node_ids:
+                    raise SystemExit(f"主题 {t['slug']} 引用了不存在的卡片: {slug}")
+                if slug in assigned:
+                    raise SystemExit(f"卡片 {slug} 被重复归入: {assigned[slug]} / {sec['title']}")
+                assigned[slug] = f"{t['slug']} / {sec['title']}"
+                conn.execute(
+                    "INSERT INTO node_topics (node_id, section_id, position) VALUES (?,?,?)",
+                    (node_ids[slug], section_id, c_order),
+                )
+    missing = [slug for slug in node_ids if slug not in assigned]
+    if missing:
+        raise SystemExit("以下卡片尚未归入任何主题: " + ", ".join(missing))
+
     node_count = conn.execute("SELECT COUNT(*) FROM nodes").fetchone()[0]
     edge_count = conn.execute("SELECT COUNT(*) FROM edges").fetchone()[0]
 
     # 元信息
     meta = {
-        "schema_version": "1",
+        "schema_version": "2",
         "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "node_count": str(node_count),
         "edge_count": str(edge_count),
+        "topic_count": str(topic_count),
+        "section_count": str(section_count),
     }
     conn.executemany("INSERT OR REPLACE INTO meta (key, value) VALUES (?,?)", meta.items())
     conn.commit()
@@ -104,7 +140,7 @@ def build(db_path: Path = DB_PATH) -> None:
     conn.commit()
 
     print(f"已生成 {db_path}")
-    print(f"  节点 {node_count} · 关系 {edge_count} · 出处 {len(SOURCES)}")
+    print(f"  节点 {node_count} · 关系 {edge_count} · 出处 {len(SOURCES)} · 主题 {topic_count} · 章节 {section_count}")
     skipped = len(EDGES) - edge_count
     if skipped:
         print(f"  注意: {skipped} 条重复/自环关系被忽略")

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>经济人知识库</title>
-  <meta name="description" content="围绕理性经济人、经济思想与直播语料的结构化知识卡片库：可检索、可溯源、可关联。">
+  <meta name="description" content="四个主题：政治与经济关系、人的意识形态、经济商业、传统文化。基于直播纪要的结构化知识库。">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23a63a2a'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23fbf8f2' font-family='serif'%3E经%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -15,55 +15,47 @@
         <span class="brand-mark" aria-hidden="true">经</span>
         <span class="brand-text">
           <strong>经济人知识库</strong>
-          <small>HOMO ECONOMICUS · KNOWLEDGE BASE</small>
+          <small>IDEOLOGY · ECONOMY · CULTURE</small>
         </span>
       </a>
       <nav class="header-nav" aria-label="站点导航">
-        <a href="#/" class="nav-link">卡片</a>
+        <a href="#/" class="nav-link">主题</a>
         <button id="randomBtn" class="nav-btn" type="button">随机一张</button>
         <button id="themeBtn" class="nav-btn icon-btn" type="button" aria-label="切换深浅色" title="切换深浅色">◐</button>
       </nav>
     </div>
   </header>
 
+  <section class="search-strip wrap" aria-label="搜索">
+    <label class="search-box">
+      <span class="search-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      </span>
+      <input id="searchInput" type="search" placeholder="搜索：标题、陈述、正文、别名、标签…" autocomplete="off" aria-label="搜索卡片">
+      <kbd>/</kbd>
+    </label>
+    <button id="clearSearch" class="ghost" type="button" hidden>清空搜索</button>
+  </section>
+
   <main id="app">
-    <section class="hero wrap">
-      <p class="eyebrow">PERSONAL KNOWLEDGE ARCHIVE</p>
-      <h1>把概念、观点与预测，<br>收进同一张知识网。</h1>
-      <p class="hero-sub">理性经济人、经济思想与直播语料的结构化卡片库。可检索、可溯源、可关联；草稿内容标注为未核实语料，不构成建议。</p>
-      <div class="stats" id="stats" aria-label="知识库统计"></div>
-    </section>
-
-    <section class="controls wrap" aria-label="筛选与搜索">
-      <div class="search-row">
-        <label class="search-box">
-          <span class="search-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-          </span>
-          <input id="searchInput" type="search" placeholder="搜索标题、陈述、正文、别名、标签…" autocomplete="off" aria-label="搜索卡片">
-          <kbd>/</kbd>
-        </label>
-        <select id="statusFilter" aria-label="状态筛选">
-          <option value="">全部状态</option>
-          <option value="published">已发布</option>
-          <option value="draft">草稿</option>
-          <option value="reviewed">已审核</option>
-          <option value="archived">归档</option>
-        </select>
+    <section id="homeView">
+      <div class="hero wrap">
+        <p class="eyebrow">PERSONAL IDEOLOGY ARCHIVE</p>
+        <h1>把一个人的世界观，<br>拆成四条能读懂的线索。</h1>
+        <p class="hero-sub">政治与经济关系、人的意识形态、经济商业、传统文化。每个主题按章节与顺序展开；内容均来自你提供的直播纪要，草稿标注未核实，不构成建议。</p>
+        <div class="stats" id="stats" aria-label="知识库统计"></div>
       </div>
-      <div class="chips" id="typeChips" role="tablist" aria-label="类型筛选"></div>
-      <div class="sub-row">
-        <select id="tagFilter" aria-label="标签筛选">
-          <option value="">全部标签</option>
-        </select>
-        <button id="clearBtn" class="ghost" type="button">清空筛选</button>
-        <span class="result-count" id="resultCount" aria-live="polite"></span>
+      <div class="topics-wrap wrap">
+        <div id="topicGrid" class="topic-grid"></div>
       </div>
     </section>
 
-    <section class="wrap">
-      <div id="cardGrid" class="card-grid"></div>
-      <p id="emptyState" class="empty" hidden>没有匹配的卡片。试试换个关键词，或清空筛选。</p>
+    <section id="topicView" class="wrap topic-view" hidden></section>
+
+    <section id="searchView" class="wrap search-view" hidden>
+      <div id="searchSummary"></div>
+      <div id="searchResults" class="outline-list"></div>
+      <p id="emptyState" class="empty" hidden>没有匹配的卡片。试试换个关键词，或清空搜索。</p>
     </section>
   </main>
 
@@ -73,8 +65,8 @@
   </aside>
 
   <footer class="site-footer wrap">
-    <p>数据来自本地 SQLite 知识库，共 <span id="footerCount">—</span> 张卡片。草稿与预测内容为语料记录，未核实，不构成建议。</p>
-    <p class="footer-meta">静态站点 · 可部署至 GitHub Pages</p>
+    <p>数据来自你提供的 3 场直播 AI 纪要与原始转写，共 <span id="footerCount">—</span> 张卡片。草稿与预测内容为语料记录，未核实，不构成建议。</p>
+    <p class="footer-meta">静态站点 · <a href="https://github.com/Czpric/econ-kb" target="_blank" rel="noopener">GitHub 仓库</a></p>
   </footer>
 
   <script src="./app.js"></script>

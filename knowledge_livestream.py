@@ -637,15 +637,6 @@ EDGES += [
     ("pred-local-finance-crash", "practice-family-finance-talk", "related", ""),
     ("pred-four-yuan", "pred-local-finance-crash", "related", "同一场直播的政治/财政预测"),
 
-    # 与理论种子库的跨库关联
-    ("claim-information-gap", "information-asymmetry", "related", "讲者谈的是认知滞后，不是交易中的信息不对称"),
-    ("claim-tax-gross", "incentive", "related", "税制改变激励"),
-    ("claim-selling-courses-dead", "incentive", "related", "把卖课理解为赚懒人的钱"),
-    ("claim-exchange-rate-credit", "price-mechanism", "related", ""),
-    ("claim-country-bottom-line", "institutional-economics", "related", ""),
-    ("claim-f1-sponsor", "incentive", "related", ""),
-    ("practice-risk-tolerance-test", "prospect-theory", "related", "亏损承受力与损失厌恶"),
-    ("claim-ai-short-drama-overseas", "supply-demand", "related", "内容缺口=需求"),
 ]
 
 # 去重（同一讲者/同一卡片可能来自两场直播）

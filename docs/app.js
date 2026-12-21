@@ -19,27 +19,34 @@
     debt_total: '债务总额', consumer_debt: '四大板块债务', money_total: '货币总量',
     example_revenue: '计税示例', wes_cost: '认证费用', product: '产品', dose: '剂量',
     clearance_days: '清关周期', meaning: '含义', paid_users: '付费人数',
-    surcharge: '加价', shipping: '交付方式', '樱花': '樱花', '鹰酱': '鹰酱'
+    surcharge: '加价', shipping: '交付方式', quota: '名额', min_degree: '最低学历'
   };
 
-  const state = { q: '' };
+  const state = { q: '', appendixPart: '', appendixChapter: '' };
   let DATA = null;
   let lastListHash = '#/';
+
   const bySlug = new Map();
   const outMap = new Map();
   const inMap = new Map();
-  const topicBySlug = new Map();
-  const orderMap = new Map();
+  const partBySlug = new Map();
+  const chapterBySlug = new Map();
+  const nodeChapterMap = new Map();
+  const nodeOrder = new Map();
+  const topicCardCount = new Map();
+  const flatChapters = [];
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const els = {
     searchInput: $('#searchInput'),
     clearSearch: $('#clearSearch'),
     homeView: $('#homeView'),
-    topicView: $('#topicView'),
+    partView: $('#partView'),
+    chapterView: $('#chapterView'),
+    appendixView: $('#appendixView'),
     searchView: $('#searchView'),
     stats: $('#stats'),
-    topicGrid: $('#topicGrid'),
+    toc: $('#toc'),
     footerCount: $('#footerCount'),
     detail: $('#detail'),
     detailPanel: $('#detailPanel'),
@@ -73,6 +80,7 @@
   }
 
   function indexData() {
+    for (const t of DATA.topics || []) topicCardCount.set(t.slug, t.count || 0);
     for (const n of DATA.nodes) {
       n.aliases = n.aliases || [];
       n.tags = n.tags || [];
@@ -92,23 +100,29 @@
       outMap.get(e.src).push(e);
       inMap.get(e.dst).push(e);
     }
-    DATA.topics.forEach((t, ti) => {
-      const topic = Object.assign({}, t, { index: ti });
-      topicBySlug.set(t.slug, topic);
-      t.sections.forEach((sec, si) => {
-        sec.cards.forEach((slug, ci) => {
-          orderMap.set(slug, ti * 10000 + si * 100 + ci);
-        });
-      });
-    });
+    let order = 0;
+    for (const part of DATA.book.parts) {
+      part._cardCount = topicCardCount.get(part.slug) || 0;
+      partBySlug.set(part.slug, part);
+      for (const chapter of part.chapters) {
+        chapter._search = (chapter.search_text || '').toLowerCase();
+        chapter._part = part;
+        chapterBySlug.set(chapter.slug, { chapter, part });
+        flatChapters.push({ part, chapter });
+        for (const cardSlug of chapter.cards || []) {
+          if (!nodeOrder.has(cardSlug)) nodeOrder.set(cardSlug, order++);
+          nodeChapterMap.set(cardSlug, { part, chapter });
+        }
+      }
+    }
   }
 
   function renderStats() {
     const m = DATA.meta;
     const items = [
-      [m.topic_count, '个主题'],
-      [m.node_count, '张知识卡片'],
-      [m.edge_count, '条关联关系'],
+      [m.topic_count, '篇'],
+      [m.chapter_count, '章'],
+      [m.node_count, '张资料卡片'],
       [m.source_count, '个出处']
     ];
     els.stats.innerHTML = items.map(([value, label]) =>
@@ -116,33 +130,124 @@
     els.footerCount.textContent = m.node_count;
   }
 
-  function renderTopicGrid() {
-    els.topicGrid.innerHTML = DATA.topics.map((t, i) => `
-      <a class="topic-card topic-${esc(t.slug)}" href="#/topic/${encodeURIComponent(t.slug)}">
-        <div class="topic-top">
-          <span class="topic-num">TOPIC ${pad2(i + 1)}</span>
-          <span class="topic-count">${t.count} 张卡片 · ${t.sections.length} 章</span>
-        </div>
-        <h2>${esc(t.title)}</h2>
-        <p class="topic-sub">${esc(t.subtitle)}</p>
-        <p class="topic-desc">${esc(t.description)}</p>
-        <div class="topic-logic">${esc(t.logic)}</div>
-        <div class="topic-sections">
-          ${t.sections.map((s, si) => `<span class="topic-section-chip"><b>${si + 1}</b>${esc(s.title)}</span>`).join('')}
-        </div>
-        <span class="topic-enter">进入主题 →</span>
-      </a>`).join('');
+  function renderToc() {
+    els.toc.innerHTML = DATA.book.parts.map((part) => {
+      const count = part.chapters.length;
+      return `
+        <section class="toc-part">
+          <div class="toc-part-head">
+            <span class="toc-part-num">第 ${part.order} 篇</span>
+            <div class="toc-part-info">
+              <a class="toc-part-title" href="#/part/${encodeURIComponent(part.slug)}">${esc(part.title)}</a>
+              <p class="toc-part-sub">${esc(part.subtitle)}</p>
+            </div>
+            <span class="toc-part-count">${count} 章 · ${part._cardCount} 张卡片</span>
+          </div>
+          <p class="toc-part-desc">${esc(part.description)}</p>
+          <div class="toc-logic">${esc(part.logic)}</div>
+          <ol class="toc-chapters">
+            ${part.chapters.map((c, i) => `
+              <li><a href="#/chapter/${encodeURIComponent(c.slug)}">
+                <span class="toc-ch-num">${pad2(i + 1)}</span>
+                <span class="toc-ch-body">
+                  <span class="toc-ch-title">${esc(c.title)}</span>
+                  <span class="toc-ch-thesis">${esc(c.thesis)}</span>
+                </span>
+              </a></li>`).join('')}
+          </ol>
+        </section>`;
+    }).join('');
   }
 
-  function outlineCardHTML(n, numberLabel, showTopic) {
+  function showHome() {
+    els.homeView.hidden = false;
+    els.partView.hidden = true;
+    els.chapterView.hidden = true;
+    els.appendixView.hidden = true;
+    els.searchView.hidden = true;
+    renderToc();
+    lastListHash = '#/';
+    document.title = '经济人知识库 · 开悟';
+  }
+
+  function showPart(slug) {
+    const part = partBySlug.get(slug);
+    if (!part) { showHome(); return; }
+    els.partView.innerHTML = `
+      <a class="back-link" href="#/">← 目录</a>
+      <p class="eyebrow">第 ${part.order} 篇</p>
+      <h1 class="page-title">${esc(part.title)}</h1>
+      <p class="part-sub">${esc(part.subtitle)}</p>
+      <p class="page-desc">${esc(part.description)}</p>
+      <div class="logic-chain">
+        <span class="logic-label">本篇线索</span>
+        <span class="logic-text">${esc(part.logic)}</span>
+      </div>
+      <div class="chapter-cards">
+        ${part.chapters.map((c) => `
+          <a class="chapter-card" href="#/chapter/${encodeURIComponent(c.slug)}">
+            <span class="chapter-card-num">${pad2(c.number)}</span>
+            <div class="chapter-card-body">
+              <span class="chapter-card-title">${esc(c.title)}</span>
+              <p class="chapter-card-thesis">${esc(c.thesis)}</p>
+              ${(c.key_points && c.key_points.length) ? `<ul class="chapter-card-points">${c.key_points.slice(0, 3).map((k) => `<li>${esc(k)}</li>`).join('')}</ul>` : ''}
+            </div>
+          </a>`).join('')}
+      </div>
+      <a class="part-appendix-link" href="#/appendix">查看全部资料卡片 →</a>`;
+    els.homeView.hidden = true;
+    els.partView.hidden = false;
+    els.chapterView.hidden = true;
+    els.appendixView.hidden = true;
+    els.searchView.hidden = true;
+    lastListHash = `#/part/${part.slug}`;
+    document.title = `${part.title} · 开悟`;
+    resetScroll();
+  }
+
+  function showChapter(slug) {
+    const entry = chapterBySlug.get(slug);
+    if (!entry) { showHome(); return; }
+    const { chapter, part } = entry;
+    const index = flatChapters.findIndex((x) => x.chapter.slug === slug);
+    const prev = index > 0 ? flatChapters[index - 1] : null;
+    const next = index >= 0 && index < flatChapters.length - 1 ? flatChapters[index + 1] : null;
+    els.chapterView.innerHTML = `
+      <a class="back-link" href="#/part/${encodeURIComponent(part.slug)}">← 第 ${part.order} 篇 · ${esc(part.title)}</a>
+      <p class="chapter-kicker">第 ${part.order} 篇 · 第 ${chapter.number} 章</p>
+      <h1 class="chapter-title">${esc(chapter.title)}</h1>
+      <div class="chapter-rule"></div>
+      <article class="book-body">${chapter.body_html}</article>
+      <nav class="chapter-nav" aria-label="章节导航">
+        ${prev ? `<a class="prev" href="#/chapter/${encodeURIComponent(prev.chapter.slug)}">
+          <span class="nav-label">上一章</span>
+          <span class="nav-title">${esc(prev.chapter.title)}</span>
+        </a>` : '<span class="nav-empty"></span>'}
+        ${next ? `<a class="next" href="#/chapter/${encodeURIComponent(next.chapter.slug)}">
+          <span class="nav-label">下一章</span>
+          <span class="nav-title">${esc(next.chapter.title)}</span>
+        </a>` : '<span class="nav-empty"></span>'}
+      </nav>`;
+    els.homeView.hidden = true;
+    els.partView.hidden = true;
+    els.chapterView.hidden = false;
+    els.appendixView.hidden = true;
+    els.searchView.hidden = true;
+    lastListHash = `#/chapter/${chapter.slug}`;
+    document.title = `${chapter.title} · 开悟`;
+    resetScroll();
+  }
+
+  function outlineCardHTML(n, numberLabel, showChapter) {
     if (!n) return '';
     const statusBadge = n.status && n.status !== 'published'
       ? `<span class="status ${esc(n.status)}">${esc(STATUS_LABEL[n.status] || n.status)}</span>`
       : '';
-    const tags = n.tags.slice(0, 4).map((t) => `<span class="tag">${esc(t)}</span>`).join('');
-    const topicTag = showTopic && n.topic_title
-      ? `<span class="tag">${esc(n.topic_title)}</span>`
+    const info = nodeChapterMap.get(n.slug);
+    const where = showChapter && info
+      ? `<span class="tag">第 ${info.part.order} 篇 · ${esc(info.chapter.title)}</span>`
       : '';
+    const tags = n.tags.slice(0, showChapter ? 2 : 4).map((t) => `<span class="tag">${esc(t)}</span>`).join('');
     return `
       <a class="outline-card t-${esc(n.type)}" href="#/card/${encodeURIComponent(n.slug)}">
         <span class="outline-num">${esc(numberLabel)}</span>
@@ -154,82 +259,111 @@
           </span>
           <span class="outline-title">${esc(n.title)}</span>
           <span class="outline-statement">${esc(n.statement)}</span>
-          ${(tags || topicTag) ? `<span class="outline-tags">${topicTag}${tags}</span>` : ''}
+          ${(where || tags) ? `<span class="outline-tags">${where}${tags}</span>` : ''}
         </span>
       </a>`;
   }
 
-  function showHome() {
-    els.homeView.hidden = false;
-    els.topicView.hidden = true;
-    els.searchView.hidden = true;
-    renderTopicGrid();
-    lastListHash = '#/';
-    document.title = '经济人知识库';
+  function chapterResultHTML(item) {
+    const { part, chapter } = item;
+    return `
+      <a class="chapter-result" href="#/chapter/${encodeURIComponent(chapter.slug)}">
+        <span class="chapter-result-num">${part.order}.${chapter.number}</span>
+        <span class="chapter-result-body">
+          <span class="chapter-result-part">第 ${part.order} 篇 · ${esc(part.title)}</span>
+          <span class="chapter-result-title">${esc(chapter.title)}</span>
+          <span class="chapter-result-thesis">${esc(chapter.thesis)}</span>
+        </span>
+      </a>`;
   }
 
-  function showTopic(slug) {
-    const topic = topicBySlug.get(slug);
-    if (!topic) { showHome(); return; }
-    let html = `
-      <div class="topic-page topic-${esc(topic.slug)}">
-        <a class="back-link" href="#/">← 全部主题</a>
-        <p class="eyebrow">TOPIC ${pad2(topic.index + 1)} · ${topic.count} 张卡片</p>
-        <h1 class="topic-title">${esc(topic.title)}</h1>
-        <p class="topic-sub">${esc(topic.subtitle)}</p>
-        <p class="topic-desc">${esc(topic.description)}</p>
-        <div class="logic-chain">
-          <span class="logic-label">阅读逻辑</span>
-          <span class="logic-text">${esc(topic.logic)}</span>
-        </div>
-        <div class="chapter-list">`;
-    topic.sections.forEach((sec, si) => {
-      html += `
-          <section class="chapter">
-            <div class="chapter-head">
-              <span class="chapter-num">${pad2(si + 1)}</span>
-              <div class="chapter-head-text">
-                <h2>${esc(sec.title)}</h2>
-                <p>${esc(sec.summary)}</p>
-              </div>
-            </div>
-            <div class="outline-list">
-              ${sec.cards.map((s, ci) => outlineCardHTML(bySlug.get(s), `${si + 1}.${ci + 1}`, false)).join('')}
-            </div>
-          </section>`;
+  function renderAppendix() {
+    const part = state.appendixPart ? partBySlug.get(state.appendixPart) : null;
+    const chapterOptions = (part ? part.chapters : flatChapters.map((x) => x.chapter))
+      .map((c) => ({
+        slug: c.slug,
+        title: part ? `第 ${c.number} 章 ${c.title}` : `第 ${(chapterBySlug.get(c.slug) || {}).part ? chapterBySlug.get(c.slug).part.order : ''} 篇 · ${c.title}`
+      }));
+    if (state.appendixChapter && !chapterOptions.some((o) => o.slug === state.appendixChapter)) {
+      state.appendixChapter = '';
+    }
+    let list = DATA.nodes.filter((n) => {
+      if (state.appendixChapter) {
+        const info = nodeChapterMap.get(n.slug);
+        return info && info.chapter.slug === state.appendixChapter;
+      }
+      if (state.appendixPart) return n.topic_slug === state.appendixPart;
+      return true;
     });
-    html += `
+    list = list.slice().sort((a, b) => (nodeOrder.get(a.slug) ?? 9999) - (nodeOrder.get(b.slug) ?? 9999));
+    const chips = [{ slug: '', title: '全部' }, ...DATA.book.parts.map((p) => ({ slug: p.slug, title: p.title }))];
+    els.appendixView.innerHTML = `
+      <div class="appendix-head">
+        <a class="back-link" href="#/">← 目录</a>
+        <h1 class="appendix-title">资料卡片</h1>
+        <p class="appendix-desc">${DATA.meta.node_count} 张原始卡片，按四篇与章节整理。章节页只放书稿，原始资料在这里查。</p>
+      </div>
+      <div class="appendix-controls">
+        <div class="appendix-chips">
+          ${chips.map((c) => `<button class="chip${state.appendixPart === c.slug ? ' active' : ''}" type="button" data-part="${esc(c.slug)}">${esc(c.title)}</button>`).join('')}
         </div>
-      </div>`;
-    els.topicView.innerHTML = html;
+        <select id="appendixChapter" class="appendix-select" aria-label="按章节筛选">
+          <option value="">全部章节</option>
+          ${chapterOptions.map((o) => `<option value="${esc(o.slug)}"${state.appendixChapter === o.slug ? ' selected' : ''}>${esc(o.title)}</option>`).join('')}
+        </select>
+        <span class="appendix-count">共 ${list.length} 张</span>
+      </div>
+      <div class="appendix-list">${list.map((n, i) => outlineCardHTML(n, pad2(i + 1), true)).join('')}</div>
+      <p class="empty"${list.length ? ' hidden' : ''}>没有匹配的卡片。</p>`;
     els.homeView.hidden = true;
-    els.topicView.hidden = false;
+    els.partView.hidden = true;
+    els.chapterView.hidden = true;
+    els.appendixView.hidden = false;
     els.searchView.hidden = true;
-    lastListHash = `#/topic/${topic.slug}`;
-    document.title = `${topic.title} · 经济人知识库`;
+    lastListHash = '#/appendix';
+    document.title = '资料卡片 · 开悟';
     resetScroll();
   }
 
-  function searchNodes(q) {
+  function showAppendix() { renderAppendix(); }
+
+  function searchAll(q) {
     const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-    return DATA.nodes
+    const chapters = flatChapters.filter((x) => terms.every((t) => x.chapter._search.includes(t)));
+    const cards = DATA.nodes
       .filter((n) => terms.every((t) => n._search.includes(t)))
-      .sort((a, b) => (orderMap.get(a.slug) ?? 999999) - (orderMap.get(b.slug) ?? 999999));
+      .sort((a, b) => (nodeOrder.get(a.slug) ?? 9999) - (nodeOrder.get(b.slug) ?? 9999));
+    return { chapters, cards };
   }
 
   function showSearch() {
     const q = state.q.trim();
-    const list = searchNodes(q);
+    const { chapters, cards } = searchAll(q);
     els.searchSummary.innerHTML = `
       <p class="eyebrow">SEARCH</p>
       <h1 class="search-title">搜索「${esc(q)}」</h1>
-      <p class="search-meta">找到 ${list.length} 张卡片（共 ${DATA.nodes.length} 张）</p>`;
-    els.searchResults.innerHTML = list.map((n, i) => outlineCardHTML(n, pad2(i + 1), true)).join('');
-    els.emptyState.hidden = list.length > 0;
+      <p class="search-meta">书稿 ${chapters.length} 章 · 资料卡片 ${cards.length} 张</p>`;
+    let html = '';
+    if (chapters.length) {
+      html += `<div class="result-group">
+        <h2 class="result-heading">书稿 · ${chapters.length} 章</h2>
+        <div class="outline-list">${chapters.map(chapterResultHTML).join('')}</div>
+      </div>`;
+    }
+    if (cards.length) {
+      html += `<div class="result-group">
+        <h2 class="result-heading">资料卡片 · ${cards.length} 张</h2>
+        <div class="appendix-list">${cards.map((n, i) => outlineCardHTML(n, pad2(i + 1), true)).join('')}</div>
+      </div>`;
+    }
+    els.searchResults.innerHTML = html;
+    els.emptyState.hidden = chapters.length + cards.length > 0;
     els.homeView.hidden = true;
-    els.topicView.hidden = true;
+    els.partView.hidden = true;
+    els.chapterView.hidden = true;
+    els.appendixView.hidden = true;
     els.searchView.hidden = false;
-    document.title = `搜索：${q} · 经济人知识库`;
+    document.title = `搜索：${q} · 开悟`;
     resetScroll();
   }
 
@@ -314,13 +448,17 @@
     const body = n.body
       ? `<section class="detail-section"><h3>正文</h3><p class="detail-body-text">${esc(n.body)}</p></section>`
       : '';
-    const topicLink = n.topic_slug
-      ? `<div class="detail-topic"><a href="#/topic/${encodeURIComponent(n.topic_slug)}">${esc(n.topic_title || '')}</a><span>·</span><span>${esc(n.section_title || '')}</span></div>`
-      : '';
+    const info = nodeChapterMap.get(n.slug);
+    const topicLink = info
+      ? `<div class="detail-topic">
+          <a href="#/chapter/${encodeURIComponent(info.chapter.slug)}">第 ${info.part.order} 篇 · ${esc(info.part.title)}</a>
+          <span>·</span><span>${esc(info.chapter.title)}</span>
+        </div>`
+      : (n.topic_title ? `<div class="detail-topic"><span>${esc(n.topic_title)}</span><span>·</span><span>${esc(n.section_title || '')}</span></div>` : '');
 
     return `
       <div class="detail-top">
-        <span class="detail-top-label">CARD DETAIL</span>
+        <span class="detail-top-label">资料卡片</span>
         <button class="detail-close" type="button" data-close aria-label="关闭详情">×</button>
       </div>
       <div class="detail-body">
@@ -341,15 +479,15 @@
     const n = bySlug.get(slug);
     if (n) {
       els.detailPanel.innerHTML = detailHTML(n);
-      document.title = `${n.title} · 经济人知识库`;
+      document.title = `${n.title} · 开悟`;
     } else {
       els.detailPanel.innerHTML = `
         <div class="detail-top">
-          <span class="detail-top-label">CARD DETAIL</span>
+          <span class="detail-top-label">资料卡片</span>
           <button class="detail-close" type="button" data-close aria-label="关闭详情">×</button>
         </div>
         <div class="detail-body"><p class="empty">未找到卡片：${esc(slug)}</p></div>`;
-      document.title = '未找到卡片 · 经济人知识库';
+      document.title = '未找到卡片 · 开悟';
     }
     els.detail.classList.add('open');
     els.detail.setAttribute('aria-hidden', 'false');
@@ -379,17 +517,27 @@
       const slug = decodeURIComponent(cardMatch[1]);
       const n = bySlug.get(slug);
       if (n && lastListHash === '#/' && !state.q.trim()) {
-        showTopic(n.topic_slug);
+        const info = nodeChapterMap.get(n.slug);
+        if (info) showChapter(info.chapter.slug);
       }
       openDetail(slug);
       return;
     }
     closeDetail();
     if (state.q.trim()) { showSearch(); return; }
-    const topicMatch = location.hash.match(/^#\/topic\/(.+)$/);
-    if (topicMatch) {
-      const slug = decodeURIComponent(topicMatch[1]);
-      if (topicBySlug.has(slug)) { showTopic(slug); return; }
+    const chapterMatch = location.hash.match(/^#\/chapter\/(.+)$/);
+    if (chapterMatch) {
+      showChapter(decodeURIComponent(chapterMatch[1]));
+      return;
+    }
+    const partMatch = location.hash.match(/^#\/(?:part|topic)\/(.+)$/);
+    if (partMatch) {
+      showPart(decodeURIComponent(partMatch[1]));
+      return;
+    }
+    if (location.hash === '#/appendix') {
+      showAppendix();
+      return;
     }
     showHome();
   }
@@ -410,23 +558,39 @@
       renderView();
     });
     els.randomBtn.addEventListener('click', () => {
-      if (!DATA.nodes.length) return;
-      const pick = DATA.nodes[Math.floor(Math.random() * DATA.nodes.length)];
-      location.hash = `#/card/${encodeURIComponent(pick.slug)}`;
+      if (!flatChapters.length) return;
+      if (state.q) clearSearchState();
+      const pick = flatChapters[Math.floor(Math.random() * flatChapters.length)];
+      location.hash = `#/chapter/${encodeURIComponent(pick.chapter.slug)}`;
     });
     els.detail.addEventListener('click', (ev) => {
       if (ev.target.closest('[data-close]')) goBackFromDetail();
     });
     els.detailPanel.addEventListener('click', (ev) => {
-      const topicLink = ev.target.closest('a[href^="#/topic/"]');
-      if (topicLink) clearSearchState();
+      if (ev.target.closest('a[href^="#/chapter/"]')) clearSearchState();
     });
-    document.querySelectorAll('a[href="#/"]').forEach((a) => {
+    els.searchView.addEventListener('click', (ev) => {
+      if (ev.target.closest('a[href^="#/chapter/"]')) clearSearchState();
+    });
+    els.appendixView.addEventListener('click', (ev) => {
+      const chip = ev.target.closest('.chip[data-part]');
+      if (!chip) return;
+      state.appendixPart = chip.dataset.part || '';
+      state.appendixChapter = '';
+      renderAppendix();
+    });
+    els.appendixView.addEventListener('change', (ev) => {
+      if (ev.target && ev.target.id === 'appendixChapter') {
+        state.appendixChapter = ev.target.value;
+        renderAppendix();
+      }
+    });
+    document.querySelectorAll('a[href="#/"], a[href="#/appendix"], .brand').forEach((a) => {
       a.addEventListener('click', () => {
-        if (state.q) {
-          clearSearchState();
-          renderView();
-        }
+        if (!state.q) return;
+        clearSearchState();
+        const href = a.getAttribute('href');
+        if (location.hash === href) renderView();
       });
     });
     document.addEventListener('keydown', (ev) => {
@@ -452,12 +616,12 @@
       DATA = await res.json();
     } catch (err) {
       els.homeView.hidden = false;
-      els.topicGrid.innerHTML = `<p class="empty">数据加载失败：${esc(err.message)}<br>请通过 HTTP 访问本站点（GitHub Pages 或本地 python3 -m http.server）。</p>`;
+      els.toc.innerHTML = `<p class="empty">数据加载失败：${esc(err.message)}<br>请通过 HTTP 访问本站点（本地 python3 -m http.server）。</p>`;
       return;
     }
     indexData();
     renderStats();
-    renderTopicGrid();
+    renderToc();
     bindEvents();
     route();
   }

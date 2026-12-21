@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>经济人知识库</title>
-  <meta name="description" content="四个主题：政治与经济关系、认知与人生选择、经济商业、传统文化。基于直播纪要的结构化知识库。">
+  <title>经济人知识库 · 开悟</title>
+  <meta name="description" content="《开悟》：一本由直播语料整理而成的书，四篇二十三章。">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23a63a2a'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23fbf8f2' font-family='serif'%3E经%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -15,12 +15,13 @@
         <span class="brand-mark" aria-hidden="true">经</span>
         <span class="brand-text">
           <strong>经济人知识库</strong>
-          <small>IDEOLOGY · ECONOMY · CULTURE</small>
+          <small>《开悟》· PERSONAL BOOK</small>
         </span>
       </a>
       <nav class="header-nav" aria-label="站点导航">
-        <a href="#/" class="nav-link">主题</a>
-        <button id="randomBtn" class="nav-btn" type="button">随机一张</button>
+        <a href="#/" class="nav-link">目录</a>
+        <a href="#/appendix" class="nav-link">资料卡片</a>
+        <button id="randomBtn" class="nav-btn" type="button">随机一章</button>
         <button id="themeBtn" class="nav-btn icon-btn" type="button" aria-label="切换深浅色" title="切换深浅色">◐</button>
       </nav>
     </div>
@@ -31,7 +32,7 @@
       <span class="search-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
       </span>
-      <input id="searchInput" type="search" placeholder="搜索：标题、陈述、正文、别名、标签…" autocomplete="off" aria-label="搜索卡片">
+      <input id="searchInput" type="search" placeholder="搜索书稿与资料卡片：章节、要点、术语…" autocomplete="off" aria-label="搜索书稿与卡片">
       <kbd>/</kbd>
     </label>
     <button id="clearSearch" class="ghost" type="button" hidden>清空搜索</button>
@@ -39,23 +40,28 @@
 
   <main id="app">
     <section id="homeView">
-      <div class="hero wrap">
-        <p class="eyebrow">PERSONAL IDEOLOGY ARCHIVE</p>
-        <h1>把一个人的世界观，<br>拆成四条能读懂的线索。</h1>
-        <p class="hero-sub">政治与经济关系、认知与人生选择、经济商业、传统文化。每个主题按章节与顺序展开；内容均来自你提供的直播纪要，草稿标注未核实，不构成建议。</p>
-        <div class="stats" id="stats" aria-label="知识库统计"></div>
+      <div class="book-cover wrap">
+        <div class="book-cover-card">
+          <p class="eyebrow">个人书稿</p>
+          <h1 class="book-title">开悟</h1>
+          <p class="book-sub">一本书，四篇，二十三章。<br>把四场直播语料串成一条可读的思想线索。</p>
+          <div class="stats" id="stats" aria-label="全书统计"></div>
+        </div>
       </div>
-      <div class="topics-wrap wrap">
-        <div id="topicGrid" class="topic-grid"></div>
+      <div class="toc-wrap wrap">
+        <div class="toc-heading"><span>目录</span><span class="toc-rule"></span></div>
+        <div id="toc" class="toc"></div>
       </div>
     </section>
 
-    <section id="topicView" class="wrap topic-view" hidden></section>
+    <section id="partView" class="wrap page-view" hidden></section>
+    <section id="chapterView" class="wrap chapter-view" hidden></section>
+    <section id="appendixView" class="wrap page-view" hidden></section>
 
     <section id="searchView" class="wrap search-view" hidden>
       <div id="searchSummary"></div>
-      <div id="searchResults" class="outline-list"></div>
-      <p id="emptyState" class="empty" hidden>没有匹配的卡片。试试换个关键词，或清空搜索。</p>
+      <div id="searchResults"></div>
+      <p id="emptyState" class="empty" hidden>没有匹配的内容。试试换个关键词，或清空搜索。</p>
     </section>
   </main>
 
@@ -65,7 +71,7 @@
   </aside>
 
   <footer class="site-footer wrap">
-    <p>数据来自你提供的 4 场直播 AI 纪要与原始转写，以及 2026-12-10 思维导图，共 <span id="footerCount">—</span> 张卡片。草稿与预测内容为语料记录，未核实，不构成建议。</p>
+    <p>《开悟》· 个人书稿。数据来自你提供的 4 场直播 AI 纪要与原始转写、思维导图，共 <span id="footerCount">—</span> 张资料卡片。草稿与预测内容未核实，不构成建议。</p>
     <p class="footer-meta">静态站点 · <a href="https://github.com/Czpric/econ-kb" target="_blank" rel="noopener">GitHub 仓库</a></p>
   </footer>
 

@@ -9,9 +9,9 @@ TOPICS = [
     dict(
         slug="politics-economy",
         title="政治与经济关系",
-        subtitle="国家信用 · 税负就业 · 权力周期",
-        description="讲者把国家当作一个需要维护信用的『服务器』：汇率是信誉，税负与中小微企业是价值来源，地方财政与政治周期是时间轴。本主题按『信用 → 税负与就业 → 权力周期 → 个体应对』展开。",
-        logic="国家信用 → 税负与就业 → 权力与周期 → 个体应对",
+        subtitle="国家信用 · 税负就业 · 权力周期 · 现实对照",
+        description="讲者把国家当作一个需要维护信用的『服务器』：汇率是信誉，税负与中小微企业是价值来源，地方财政与政治周期是时间轴。本主题按『信用 → 税负与就业 → 权力周期 → 个体应对』展开，末尾以一章现实对照，把个人信用与 AI 股市的新闻放进同一套信用语言。",
+        logic="国家信用 → 税负与就业 → 权力与周期 → 个体应对 → 现实对照：个人信用与 AI 股市",
         sections=[
             dict(
                 title="国家信用：汇率、风险与货币公信力",
@@ -47,6 +47,18 @@ TOPICS = [
                 cards=[
                     "practice-family-finance-talk",
                     "claim-country-bottom-line",
+                ],
+            ),
+            dict(
+                title="现实对照：个人信用与 AI 股市",
+                summary="编者用袁天罡K的『信用』框架，对照 2026-12-22 黄仁勋与英伟达的新闻：个人信用、AI 资本开支、反垄断与 AI 泡沫警告同时被市场定价。",
+                cards=[
+                    "case-huang-return",
+                    "claim-huang-credit-risk",
+                    "claim-ai-capex-credit",
+                    "claim-huang-antitrust-risk",
+                    "claim-ai-bubble-counterpoint",
+                    "claim-huang-ai-open",
                 ],
             ),
         ],

@@ -48,13 +48,15 @@ uvicorn server:app --host 127.0.0.1 --port 8000
 
 | 文件 | 说明 |
 |---|---|
-| `schema.sql` | 表结构、约束、FTS5 触发器 |
+| `schema.sql` | v3 表结构、约束、FTS5 触发器 |
 | `knowledge_livestream.py` | 直播语料（92 张卡、165 条关系、6 个出处） |
 | `knowledge_notes.py` | 手写笔记卡片（39 张卡、1 个出处） |
 | `knowledge_notes2.py` | 第二批手写笔记、帖文与截图卡片（27 张卡、3 个出处） |
 | `knowledge_news.py` | 2026-12-22 黄仁勋与英伟达的现实对照卡片（6 张卡、6 个新闻出处） |
 | `topics.py` | 四个主题的章节、导语、阅读逻辑与卡片顺序 |
 | `build.py` | 删库重建并校验每张卡都归入主题 |
+| `kb_ingest.py` | 把 `book/` Markdown 导入 v3 的文章、段落、实体与出处表 |
+| `migrate_v3.py` | v2→v3 增量迁移脚本（只读源库、在副本上校验） |
 | `kb.py` | 查询 CLI |
 | `export_site.py` | 把数据库导出为 `docs/data/`（索引 / 章节 / 卡片 / 搜索索引） |
 | `server.py` | FastAPI 后端：同源提供前端静态资源与 `/api` 接口 |
@@ -65,16 +67,31 @@ uvicorn server:app --host 127.0.0.1 --port 8000
 
 ## 表结构
 
-- `nodes` 知识卡片：`slug`、`type`（概念/观点/预测/做法/术语/服务/人物等）、`statement`、`body`、`assumptions`、`boundary`、`extra`（JSON，价格/时限等）、`status`、`importance`
+- `nodes` 知识实体：`slug`、`type`（概念/观点/理论/模型/案例/反例/预测/做法/术语/人物/服务等）、`statement`、`body`、`assumptions`、`boundary`、`extra`（JSON，价格/时限等）、`status`、`importance`
 - `topics` 主题：`slug`、`title`、`subtitle`、`description`、`logic`、`sort_order`
 - `sections` 章节：属于某个主题，`title`、`summary`、`position`
 - `node_topics` 卡片在主题中的位置：`node_id`、`section_id`、`position`（每张卡只归一个章节）
 - `aliases` 别名；`tags` + `node_tags` 标签
-- `edges` 关系：`derives/supports/refutes/depends/applies_to/illustrates/critiques/proposes/asserts/predicts/offers/contradicts/part_of/related`
+- `edges` 关系：`derives/supports/refutes/depends/applies_to/illustrates/critiques/proposes/asserts/predicts/offers/contradicts/part_of/related/contains/causes/promotes/inhibits/prerequisite/contrasts`
 - `sources` 出处（四场直播纪要与思维导图）；`citations` 卡片↔出处（小节级 `locator`）
 - `revisions` 修订快照（预留）
 - `nodes_fts` FTS5 trigram 全文索引（标题/陈述/正文/边界），触发器自动同步
 - `meta` 版本与构建信息
+- `articles` 文章元数据，当前 34 篇文章与 34 个 `sections` 一一对应
+- `article_blocks` 文章结构化段落（标题、Markdown、HTML、位置）
+- `article_entities` 文章 ↔ 知识实体多对多（支持同一概念被多篇文章引用）
+- `entity_topics` 实体 ↔ 专题多对多（`node_topics` 保留为主归属）
+- `article_sources` 文章 ↔ 出处（当前 85 条章节出处）
+- `edge_evidence` 关系级证据（旧关系不自动补依据）
+- `maps` 树状/因果思维导图（`tree` / `causal`）
+- `bookmarks`、`reading_history`、`article_revisions` 个人阅读与修订扩展（预留）
+
+迁移已有 v2 数据库：
+
+```bash
+python3 migrate_v3.py --source econ_kb.db --target /tmp/econ_kb_v3.db
+# 校验通过后再替换 econ_kb.db；脚本不会原地覆盖源库
+```
 
 ## 知识入库
 

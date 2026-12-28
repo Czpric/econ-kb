@@ -15,6 +15,7 @@ from knowledge_notes import NODES as NOTE_NODES, SOURCES as NOTE_SOURCES, EDGES 
 from knowledge_notes2 import NODES as NOTE2_NODES, SOURCES as NOTE2_SOURCES, EDGES as NOTE2_EDGES  # noqa: E402
 from knowledge_news import NODES as NEWS_NODES, SOURCES as NEWS_SOURCES, EDGES as NEWS_EDGES  # noqa: E402
 from topics import TOPICS  # noqa: E402
+from kb_ingest import ingest_articles  # noqa: E402
 
 SOURCES = {**LIVE_SOURCES, **NOTE_SOURCES, **NOTE2_SOURCES, **NEWS_SOURCES}
 NODES = LIVE_NODES + NOTE_NODES + NOTE2_NODES + NEWS_NODES
@@ -120,17 +121,22 @@ def build(db_path: Path = DB_PATH) -> None:
     if missing:
         raise SystemExit("以下卡片尚未归入任何主题: " + ", ".join(missing))
 
+    # v3：文章、结构化段落、文章实体、文章出处与跨专题主归属。
+    article_stats = ingest_articles(conn)
+
     node_count = conn.execute("SELECT COUNT(*) FROM nodes").fetchone()[0]
     edge_count = conn.execute("SELECT COUNT(*) FROM edges").fetchone()[0]
 
     # 元信息
     meta = {
-        "schema_version": "2",
+        "schema_version": "3",
         "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "node_count": str(node_count),
         "edge_count": str(edge_count),
         "topic_count": str(topic_count),
         "section_count": str(section_count),
+        "article_count": str(article_stats["articles"]),
+        "article_block_count": str(article_stats["blocks"]),
     }
     conn.executemany("INSERT OR REPLACE INTO meta (key, value) VALUES (?,?)", meta.items())
     conn.commit()
@@ -143,7 +149,7 @@ def build(db_path: Path = DB_PATH) -> None:
     conn.commit()
 
     print(f"已生成 {db_path}")
-    print(f"  节点 {node_count} · 关系 {edge_count} · 出处 {len(SOURCES)} · 主题 {topic_count} · 章节 {section_count}")
+    print(f"  节点 {node_count} · 关系 {edge_count} · 出处 {len(SOURCES)} · 主题 {topic_count} · 章节 {section_count} · 文章 {article_stats['articles']}")
     skipped = len(EDGES) - edge_count
     if skipped:
         print(f"  注意: {skipped} 条重复/自环关系被忽略")

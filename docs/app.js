@@ -2,7 +2,7 @@
   'use strict';
 
   const TYPE_LABEL = {
-    concept: '概念', proposition: '命题', model: '模型', case: '案例',
+    concept: '概念', proposition: '命题', model: '模型', theory: '理论', case: '案例',
     counterexample: '反例', person: '人物', school: '学派', dispute: '争议',
     claim: '观点', prediction: '预测', practice: '做法', term: '术语', service: '服务'
   };
@@ -10,7 +10,8 @@
     derives: '推导出', supports: '支持', refutes: '反驳', depends: '依赖于',
     applies_to: '适用于', illustrates: '例证', critiques: '批评', proposes: '提出',
     asserts: '主张', predicts: '预测', offers: '提供', contradicts: '矛盾',
-    part_of: '属于', related: '相关'
+    part_of: '属于', related: '相关', contains: '包含', causes: '导致',
+    promotes: '促进', inhibits: '抑制', prerequisite: '前提', contrasts: '对比'
   };
   const STATUS_LABEL = { draft: '草稿', published: '已发布', reviewed: '已审核', archived: '归档' };
   const EXTRA_LABEL = {
@@ -75,7 +76,14 @@
     searchResults: $('#searchResults'),
     emptyState: $('#emptyState'),
     randomBtn: $('#randomBtn'),
-    themeBtn: $('#themeBtn')
+    themeBtn: $('#themeBtn'),
+    sidebar: $('#siteSidebar'),
+    sidebarNav: $('#sidebarNav'),
+    menuBtn: $('#menuBtn'),
+    sidebarClose: $('#sidebarClose'),
+    sidebarOverlay: $('#sidebarOverlay'),
+    fontMinus: $('#fontMinus'),
+    fontPlus: $('#fontPlus')
   };
 
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({
@@ -162,6 +170,77 @@
     });
   }
 
+  const FONT_SIZES = ['sm', 'md', 'lg', 'xl'];
+
+  function setupFontSize() {
+    const saved = localStorage.getItem('econ-kb-font-size');
+    const current = FONT_SIZES.includes(saved) ? saved : 'md';
+    document.documentElement.setAttribute('data-reading-size', current);
+    const step = (direction) => {
+      const now = FONT_SIZES.indexOf(document.documentElement.getAttribute('data-reading-size') || 'md');
+      const next = Math.max(0, Math.min(FONT_SIZES.length - 1, now + direction));
+      const value = FONT_SIZES[next];
+      document.documentElement.setAttribute('data-reading-size', value);
+      localStorage.setItem('econ-kb-font-size', value);
+    };
+    if (els.fontMinus) els.fontMinus.addEventListener('click', () => step(-1));
+    if (els.fontPlus) els.fontPlus.addEventListener('click', () => step(1));
+  }
+
+  function renderSidebar() {
+    if (!els.sidebarNav || !DATA.book) return;
+    const parts = DATA.book.parts.map((part) => `
+      <section class="sidebar-part">
+        <a class="sidebar-part-link" href="#/part/${encodeURIComponent(part.slug)}" data-topic-slug="${esc(part.slug)}">第 ${part.order} 篇 · ${esc(part.title)}</a>
+        <ol class="sidebar-chapters">
+          ${part.chapters.map((c) => `
+            <li><a class="sidebar-chapter-link" href="#/chapter/${encodeURIComponent(c.slug)}" data-chapter-slug="${esc(c.slug)}">
+              <span class="sidebar-chapter-num">${pad2(c.number)}</span><span>${esc(c.title)}</span>
+            </a></li>`).join('')}
+        </ol>
+      </section>`).join('');
+    els.sidebarNav.innerHTML = `
+      <a class="sidebar-link" href="#/" data-sidebar="home">首页</a>
+      <a class="sidebar-link" href="#/appendix" data-sidebar="appendix">知识索引</a>
+      <div class="sidebar-heading">知识专题</div>
+      ${parts}`;
+  }
+
+  function updateSidebarActive() {
+    if (!els.sidebarNav) return;
+    els.sidebarNav.querySelectorAll('.active').forEach((el) => el.classList.remove('active'));
+    if (state.q.trim()) return;
+    const hash = location.hash || '#/';
+    const mark = (selector) => {
+      const el = els.sidebarNav.querySelector(selector);
+      if (el) el.classList.add('active');
+    };
+    if (!hash || hash === '#/') { mark('[data-sidebar="home"]'); return; }
+    if (hash === '#/appendix') { mark('[data-sidebar="appendix"]'); return; }
+    const chapterMatch = hash.match(/^#\/(?:chapter|article)\/(.+)$/);
+    if (chapterMatch) {
+      const slug = decodeURIComponent(chapterMatch[1]);
+      mark(`[data-chapter-slug="${slug}"]`);
+      const info = chapterBySlug.get(slug);
+      if (info) mark(`[data-topic-slug="${info.part.slug}"]`);
+      return;
+    }
+    const partMatch = hash.match(/^#\/(?:part|topic)\/(.+)$/);
+    if (partMatch) mark(`[data-topic-slug="${decodeURIComponent(partMatch[1])}"]`);
+  }
+
+  function openSidebar() {
+    document.body.classList.add('sidebar-open');
+    if (els.sidebarOverlay) els.sidebarOverlay.hidden = false;
+    if (els.menuBtn) els.menuBtn.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeSidebar() {
+    document.body.classList.remove('sidebar-open');
+    if (els.sidebarOverlay) els.sidebarOverlay.hidden = true;
+    if (els.menuBtn) els.menuBtn.setAttribute('aria-expanded', 'false');
+  }
+
   function indexBook() {
     let order = 0;
     for (const part of DATA.book.parts) {
@@ -207,9 +286,9 @@
   function renderStats() {
     const m = DATA.meta;
     const items = [
-      [m.topic_count, '篇'],
-      [m.chapter_count, '章'],
-      [m.node_count, '张资料卡片'],
+      [m.topic_count, '专题'],
+      [m.chapter_count, '文章'],
+      [m.node_count, '知识记录'],
       [m.source_count, '个出处']
     ];
     els.stats.innerHTML = items.map(([value, label]) =>
@@ -255,6 +334,7 @@
     renderToc();
     lastListHash = '#/';
     document.title = '经济人知识库 · 开悟';
+    updateSidebarActive();
   }
 
   function showPart(slug) {
@@ -281,7 +361,7 @@
             </div>
           </a>`).join('')}
       </div>
-      <a class="part-appendix-link" href="#/appendix">查看全部资料卡片 →</a>`;
+      <a class="part-appendix-link" href="#/appendix">查看知识索引 →</a>`;
     els.homeView.hidden = true;
     els.partView.hidden = false;
     els.chapterView.hidden = true;
@@ -290,6 +370,7 @@
     lastListHash = `#/part/${part.slug}`;
     document.title = `${part.title} · 开悟`;
     resetScroll();
+    updateSidebarActive();
   }
 
   function chapterShellHTML(entry, prev, next, bodyHtml) {
@@ -328,6 +409,7 @@
     lastListHash = `#/chapter/${chapter.slug}`;
     document.title = `${chapter.title} · 开悟`;
     resetScroll();
+    updateSidebarActive();
     let body;
     try {
       body = await loadChapterBody(slug);
@@ -406,8 +488,8 @@
     els.appendixView.innerHTML = `
       <div class="appendix-head">
         <a class="back-link" href="#/">← 目录</a>
-        <h1 class="appendix-title">资料卡片</h1>
-        <p class="appendix-desc">${DATA.meta.node_count} 张原始卡片，按四篇与章节整理。章节页只放书稿，原始资料在这里查。</p>
+        <h1 class="appendix-title">知识索引</h1>
+        <p class="appendix-desc">${DATA.meta.node_count} 条知识记录，按四篇与章节整理。文章页负责完整解释，这里保留原始记录与出处。</p>
       </div>
       <div class="appendix-controls">
         <div class="appendix-chips">
@@ -417,7 +499,7 @@
           <option value="">全部章节</option>
           ${chapterOptions.map((o) => `<option value="${esc(o.slug)}"${state.appendixChapter === o.slug ? ' selected' : ''}>${esc(o.title)}</option>`).join('')}
         </select>
-        <span class="appendix-count">共 ${list.length} 张</span>
+        <span class="appendix-count">共 ${list.length} 条</span>
       </div>
       <div class="appendix-list">${list.map((n, i) => outlineCardHTML(n, pad2(i + 1), true)).join('')}</div>
       <p class="empty"${list.length ? ' hidden' : ''}>没有匹配的卡片。</p>`;
@@ -427,16 +509,17 @@
     els.appendixView.hidden = false;
     els.searchView.hidden = true;
     lastListHash = '#/appendix';
-    document.title = '资料卡片 · 开悟';
+    document.title = '知识索引 · 开悟';
     resetScroll();
+    updateSidebarActive();
   }
 
   function showAppendixLoading() {
     els.appendixView.innerHTML = `
       <div class="appendix-head">
         <a class="back-link" href="#/">← 目录</a>
-        <h1 class="appendix-title">资料卡片</h1>
-        <p class="appendix-desc">正在加载资料卡片…</p>
+        <h1 class="appendix-title">知识索引</h1>
+        <p class="appendix-desc">正在加载知识索引…</p>
       </div>`;
     els.homeView.hidden = true;
     els.partView.hidden = true;
@@ -444,7 +527,7 @@
     els.appendixView.hidden = false;
     els.searchView.hidden = true;
     lastListHash = '#/appendix';
-    document.title = '资料卡片 · 开悟';
+    document.title = '知识索引 · 开悟';
     resetScroll();
   }
 
@@ -458,8 +541,8 @@
       els.appendixView.innerHTML = `
         <div class="appendix-head">
           <a class="back-link" href="#/">← 目录</a>
-          <h1 class="appendix-title">资料卡片</h1>
-          <p class="empty">资料卡片加载失败：${esc(err.message)}</p>
+          <h1 class="appendix-title">知识索引</h1>
+          <p class="empty">知识索引加载失败：${esc(err.message)}</p>
         </div>`;
       return;
     }
@@ -492,6 +575,7 @@
     els.appendixView.hidden = true;
     els.searchView.hidden = false;
     document.title = `搜索：${q} · 开悟`;
+    updateSidebarActive();
     try {
       await Promise.all([ensureLibrary(), ensureSearchIndex()]);
     } catch (err) {
@@ -507,17 +591,17 @@
     els.searchSummary.innerHTML = `
       <p class="eyebrow">SEARCH</p>
       <h1 class="search-title">搜索「${esc(q)}」</h1>
-      <p class="search-meta">书稿 ${chapters.length} 章 · 资料卡片 ${cards.length} 张</p>`;
+      <p class="search-meta">文章 ${chapters.length} 篇 · 知识记录 ${cards.length} 条</p>`;
     let html = '';
     if (chapters.length) {
       html += `<div class="result-group">
-        <h2 class="result-heading">书稿 · ${chapters.length} 章</h2>
+        <h2 class="result-heading">文章 · ${chapters.length} 篇</h2>
         <div class="outline-list">${chapters.map(chapterResultHTML).join('')}</div>
       </div>`;
     }
     if (cards.length) {
       html += `<div class="result-group">
-        <h2 class="result-heading">资料卡片 · ${cards.length} 张</h2>
+        <h2 class="result-heading">知识记录 · ${cards.length} 条</h2>
         <div class="appendix-list">${cards.map((n, i) => outlineCardHTML(n, pad2(i + 1), true)).join('')}</div>
       </div>`;
     }
@@ -617,7 +701,7 @@
 
     return `
       <div class="detail-top">
-        <span class="detail-top-label">资料卡片</span>
+        <span class="detail-top-label">知识记录</span>
         <button class="detail-close" type="button" data-close aria-label="关闭详情">×</button>
       </div>
       <div class="detail-body">
@@ -642,11 +726,11 @@
     } else {
       els.detailPanel.innerHTML = `
         <div class="detail-top">
-          <span class="detail-top-label">资料卡片</span>
+          <span class="detail-top-label">知识记录</span>
           <button class="detail-close" type="button" data-close aria-label="关闭详情">×</button>
         </div>
-        <div class="detail-body"><p class="empty">未找到卡片：${esc(slug)}</p></div>`;
-      document.title = '未找到卡片 · 开悟';
+        <div class="detail-body"><p class="empty">未找到知识记录：${esc(slug)}</p></div>`;
+      document.title = '未找到知识记录 · 开悟';
     }
     els.detail.classList.add('open');
     els.detail.setAttribute('aria-hidden', 'false');
@@ -672,6 +756,7 @@
 
   async function route() {
     const seq = ++routeSeq;
+    closeSidebar();
     const cardMatch = location.hash.match(/^#\/card\/(.+)$/);
     if (cardMatch) {
       const slug = decodeURIComponent(cardMatch[1]);
@@ -682,7 +767,7 @@
     }
     closeDetail();
     if (state.q.trim()) { showSearch(); return; }
-    const chapterMatch = location.hash.match(/^#\/chapter\/(.+)$/);
+    const chapterMatch = location.hash.match(/^#\/(?:chapter|article)\/(.+)$/);
     if (chapterMatch) {
       await showChapter(decodeURIComponent(chapterMatch[1]), seq);
       return;
@@ -708,6 +793,7 @@
   function bindEvents() {
     els.searchInput.addEventListener('input', () => {
       state.q = els.searchInput.value;
+      closeSidebar();
       renderView();
     });
     els.clearSearch.addEventListener('click', () => {
@@ -720,6 +806,17 @@
       const pick = flatChapters[Math.floor(Math.random() * flatChapters.length)];
       location.hash = `#/chapter/${encodeURIComponent(pick.chapter.slug)}`;
     });
+    if (els.menuBtn) els.menuBtn.addEventListener('click', openSidebar);
+    if (els.sidebarClose) els.sidebarClose.addEventListener('click', closeSidebar);
+    if (els.sidebarOverlay) els.sidebarOverlay.addEventListener('click', closeSidebar);
+    if (els.sidebarNav) {
+      els.sidebarNav.addEventListener('click', (ev) => {
+        if (ev.target.closest('a')) {
+          if (state.q) clearSearchState();
+          closeSidebar();
+        }
+      });
+    }
     els.detail.addEventListener('click', (ev) => {
       if (ev.target.closest('[data-close]')) goBackFromDetail();
     });
@@ -760,6 +857,8 @@
       }
       if (ev.key === 'Escape' && els.detail.classList.contains('open')) {
         goBackFromDetail();
+      } else if (ev.key === 'Escape' && document.body.classList.contains('sidebar-open')) {
+        closeSidebar();
       }
     });
     window.addEventListener('hashchange', route);
@@ -767,6 +866,7 @@
 
   async function init() {
     setupTheme();
+    setupFontSize();
     try {
       DATA = await fetchJSON(DATA_PATHS.index);
     } catch (err) {
@@ -777,6 +877,7 @@
     indexBook();
     renderStats();
     renderToc();
+    renderSidebar();
     bindEvents();
     route();
   }

@@ -11,7 +11,7 @@ from pathlib import Path
 DB_PATH = Path(os.environ.get("ECON_KB_DB", str(Path(__file__).resolve().parent / "econ_kb.db")))
 
 TYPE_CN = {
-    "concept": "概念", "proposition": "命题", "model": "模型", "case": "案例",
+    "concept": "概念", "proposition": "命题", "model": "模型", "theory": "理论", "case": "案例",
     "counterexample": "反例", "person": "人物", "school": "学派", "dispute": "争议",
     "claim": "观点", "prediction": "预测", "practice": "做法", "term": "术语", "service": "服务",
 }
@@ -20,6 +20,8 @@ REL_CN = {
     "applies_to": "适用于", "illustrates": "例证", "critiques": "批评",
     "proposes": "提出", "asserts": "主张", "predicts": "预测", "offers": "提供",
     "contradicts": "矛盾", "part_of": "属于", "related": "相关",
+    "contains": "包含", "causes": "导致", "promotes": "促进", "inhibits": "抑制",
+    "prerequisite": "前提", "contrasts": "对比",
 }
 
 
@@ -237,6 +239,8 @@ def cmd_stats(args):
         ("出处", "SELECT COUNT(*) FROM sources"),
         ("引用", "SELECT COUNT(*) FROM citations"),
         ("修订", "SELECT COUNT(*) FROM revisions"),
+        ("文章", "SELECT COUNT(*) FROM articles"),
+        ("文章段落", "SELECT COUNT(*) FROM article_blocks"),
     ]:
         print(f"  {label}: {conn.execute(sql).fetchone()[0]}")
     for r in conn.execute("SELECT key, value FROM meta ORDER BY key"):

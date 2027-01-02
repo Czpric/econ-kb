@@ -5,7 +5,7 @@ part: 经济商业
 part_order: 3
 chapter: 10
 slug: audio-0002-career-knowledge
-title: AUDIO-0002 研究：职业、组织与知识付费
+title: 职业、组织与知识付费
 cards:
   - know-0002-004-skill-portability
   - know-0002-016-career-priority-condition

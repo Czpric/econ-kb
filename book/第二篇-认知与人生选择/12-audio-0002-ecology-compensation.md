@@ -5,7 +5,7 @@ part: 认知与人生选择
 part_order: 2
 chapter: 12
 slug: audio-0002-ecology-compensation
-title: AUDIO-0002 研究：生态位、代偿与关系
+title: 生态位、代偿与关系
 cards:
   - know-0002-007-contempt-attack-loop
   - know-0002-008-contempt-relational-cost

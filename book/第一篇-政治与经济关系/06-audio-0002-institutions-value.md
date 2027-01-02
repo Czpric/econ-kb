@@ -5,7 +5,7 @@ part: 政治与经济关系
 part_order: 1
 chapter: 6
 slug: audio-0002-institutions-value
-title: AUDIO-0002 研究：公共价值、国企与宏观体感
+title: 公共价值、国企与宏观体感
 cards:
   - know-0002-001-public-goods-government
   - know-0002-002-soft-budget-soe

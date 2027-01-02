@@ -63,7 +63,7 @@ TOPICS = [
                 ],
             ),
             dict(
-                title="AUDIO-0002 研究：公共价值、国企与宏观体感",
+                title="公共价值、国企与宏观体感",
                 summary="研究补编：公共品与政府价值边界、软预算约束、医疗诱导需求、宏观—微观体感差距与战争经济的净损失。",
                 cards=[
                     "know-0002-001-public-goods-government",
@@ -215,7 +215,7 @@ TOPICS = [
                 ],
             ),
             dict(
-                title="AUDIO-0002 研究：生态位、代偿与关系",
+                title="生态位、代偿与关系",
                 summary="研究补编：厌蠢—攻击闭环、轻蔑的关系成本、权力依赖、生态位误用、代偿、家庭脚本、角色模板、支配/声望、择偶证据与语言资本。",
                 cards=[
                     "know-0002-007-contempt-attack-loop",
@@ -344,7 +344,7 @@ TOPICS = [
                 ],
             ),
             dict(
-                title="AUDIO-0002 研究：职业、组织与知识付费",
+                title="职业、组织与知识付费",
                 summary="研究补编：技能可携带性、事业优先条件、组织政治中的信息中介、ABCD 模型风险、转职隐喻、信任品、版权、隐私、社会性死亡与金融素养。",
                 cards=[
                     "know-0002-004-skill-portability",
@@ -444,7 +444,7 @@ TOPICS = [
                 ],
             ),
             dict(
-                title="AUDIO-0002 研究：周期、预言与不确定性",
+                title="周期、预言与不确定性",
                 summary="研究补编：长波/六十甲子/红羊/日月同辉为何不可证伪，以及模糊预言如何借确认偏误、后见之明与巴纳姆效应显得“应验”。",
                 cards=[
                     "know-0002-020-longwave-cycle-unfalsifiable",

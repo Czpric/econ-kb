@@ -30,7 +30,7 @@
 - [03 权力格局与历史周期](第一篇-政治与经济关系/03-power-history.md)
 - [04 个体应对：家庭财政与国家底色](第一篇-政治与经济关系/04-individual-response.md)
 - [05 现实对照：个人信用与 AI 股市](第一篇-政治与经济关系/05-reality-credit-ai-stock.md)
-- [06 AUDIO-0002 研究：公共价值、国企与宏观体感](第一篇-政治与经济关系/06-audio-0002-institutions-value.md)
+- [06 公共价值、国企与宏观体感](第一篇-政治与经济关系/06-audio-0002-institutions-value.md)
 
 ### 第2篇 认知与人生选择
 
@@ -46,7 +46,7 @@
 - [09 父母、孝顺与代际](第二篇-认知与人生选择/09-parents-filial-generation.md)
 - [10 情绪应激与童年缺失](第二篇-认知与人生选择/10-emotional-stress-childhood.md)
 - [11 教育、阶级与意识形态](第二篇-认知与人生选择/11-education-class-ideology.md)
-- [12 AUDIO-0002 研究：生态位、代偿与关系](第二篇-认知与人生选择/12-audio-0002-ecology-compensation.md)
+- [12 生态位、代偿与关系](第二篇-认知与人生选择/12-audio-0002-ecology-compensation.md)
 
 ### 第3篇 经济商业
 
@@ -60,7 +60,7 @@
 - [07 恐惧、信仰与消费：从玩具到稀缺](第三篇-经济商业/07-fear-faith-consumption.md)
 - [08 产品与市场：操作空间、主流与落地](第三篇-经济商业/08-product-market.md)
 - [09 流动性、做市商与现金流](第三篇-经济商业/09-liquidity-market-maker-cashflow.md)
-- [10 AUDIO-0002 研究：职业、组织与知识付费](第三篇-经济商业/10-audio-0002-career-knowledge.md)
+- [10 职业、组织与知识付费](第三篇-经济商业/10-audio-0002-career-knowledge.md)
 
 ### 第4篇 传统文化
 
@@ -73,7 +73,7 @@
 - [06 冲喜与现金习俗](第四篇-传统文化/06-chongxi-cash.md)
 - [07 祭祀、恐惧与信仰](第四篇-传统文化/07-sacrifice-fear-faith.md)
 - [08 墓地风水：三不可改与五不祥](第四篇-传统文化/08-tomb-fengshui.md)
-- [09 AUDIO-0002 研究：周期、预言与不确定性](第四篇-传统文化/09-audio-0002-cycles-prophecy.md)
+- [09 周期、预言与不确定性](第四篇-传统文化/09-audio-0002-cycles-prophecy.md)
 
 ## 说明
 

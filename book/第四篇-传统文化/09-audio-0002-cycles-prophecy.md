@@ -5,7 +5,7 @@ part: 传统文化
 part_order: 4
 chapter: 9
 slug: audio-0002-cycles-prophecy
-title: AUDIO-0002 研究：周期、预言与不确定性
+title: 周期、预言与不确定性
 cards:
   - know-0002-020-longwave-cycle-unfalsifiable
   - know-0002-021-prophecy-confirmation-bias

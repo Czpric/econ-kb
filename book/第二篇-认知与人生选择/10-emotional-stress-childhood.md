@@ -3,7 +3,7 @@ book: 开悟
 part_slug: ideology
 part: 认知与人生选择
 part_order: 2
-chapter: 11
+chapter: 10
 slug: emotional-stress-childhood
 title: 情绪应激与童年缺失
 cards:

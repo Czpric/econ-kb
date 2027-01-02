@@ -1,12 +1,12 @@
 # 《开悟》
 
-> 当前状态：**全书初稿已完成**（五篇 35 章），网站已按书籍式页面生成，原始卡片移入「资料卡片」附录。
+> 当前状态：**全书初稿已完成**（五篇 34 章），网站已按书籍式页面生成，原始卡片移入「资料卡片」附录。
 
 ## 书名与结构
 
 - 书名：**《开悟》**
 - 站点名：KairoTrek
-- 全书结构：一本书，原有四个主题 = 四篇；另设独立“研究档案”一篇；五篇 35 章
+- 全书结构：一本书，原有四个主题 = 四篇；另设独立“研究档案”一篇；五篇 34 章
 - 本书主线：袁天罡K的思想体系——他如何看运势、经济、AI 与传统文化，以及普通人如何判断和选择；研究档案单独存放 AUDIO 音频研究卡片，不混入主线书稿
 
 ## 写作约定
@@ -18,7 +18,7 @@
 - 每个论点只来自已入库的卡片；章节 front matter 列出对应卡片与出处
 - 原始卡片放在全书统一的「资料卡片」附录；章节页只放书稿
 - 直播、笔记与截图内容仍是未核实语料（draft）；现实对照章的新闻有公开链接，但分析仍是编者判断。涉及预测、时政、命理、健康、两性与阶层的部分继续保留边界提示
-- 现实对照章（第一篇第五章）为编者另加，引用 2026-12-22 新闻，明确标注不是讲者原话
+- 研究档案只收 AUDIO 系列研究报告与证据卡片，不写成讲者原话；卡片保留 E0–E3 等级与局限
 
 ## 目录
 
@@ -34,18 +34,17 @@
 ### 第2篇 认知与人生选择
 
 - [00 本篇导读](第二篇-认知与人生选择/00-本篇导读.md)
-- [01 人物关系与总览：谁在说话、谁不是主播](第二篇-认知与人生选择/01-people-overview.md)
-- [02 AI、意识与传承](第二篇-认知与人生选择/02-ai-consciousness-inheritance.md)
-- [03 认知、教育与信息差](第二篇-认知与人生选择/03-cognition-education-information-gap.md)
-- [04 社会观察与思维批判](第二篇-认知与人生选择/04-social-observation-thinking.md)
-- [05 海外发展与身份规划](第二篇-认知与人生选择/05-overseas-development-identity.md)
-- [06 身体与精力管理](第二篇-认知与人生选择/06-body-energy-management.md)
-- [07 人格与原生家庭：巨婴、圣母与偏执](第二篇-认知与人生选择/07-personality-native-family.md)
-- [08 模仿、玩具与领地](第二篇-认知与人生选择/08-imitation-territory.md)
-- [09 强弱、两性与边界](第二篇-认知与人生选择/09-strength-gender-boundary.md)
-- [10 父母、孝顺与代际](第二篇-认知与人生选择/10-parents-filial-generation.md)
-- [11 情绪应激与童年缺失](第二篇-认知与人生选择/11-emotional-stress-childhood.md)
-- [12 教育、阶级与意识形态](第二篇-认知与人生选择/12-education-class-ideology.md)
+- [01 AI、意识与传承](第二篇-认知与人生选择/01-ai-consciousness-inheritance.md)
+- [02 认知、教育与信息差](第二篇-认知与人生选择/02-cognition-education-information-gap.md)
+- [03 社会观察与思维批判](第二篇-认知与人生选择/03-social-observation-thinking.md)
+- [04 海外发展与身份规划](第二篇-认知与人生选择/04-overseas-development-identity.md)
+- [05 身体与精力管理](第二篇-认知与人生选择/05-body-energy-management.md)
+- [06 人格与原生家庭：巨婴、圣母与偏执](第二篇-认知与人生选择/06-personality-native-family.md)
+- [07 模仿、玩具与领地](第二篇-认知与人生选择/07-imitation-territory.md)
+- [08 强弱、两性与边界](第二篇-认知与人生选择/08-strength-gender-boundary.md)
+- [09 父母、孝顺与代际](第二篇-认知与人生选择/09-parents-filial-generation.md)
+- [10 情绪应激与童年缺失](第二篇-认知与人生选择/10-emotional-stress-childhood.md)
+- [11 教育、阶级与意识形态](第二篇-认知与人生选择/11-education-class-ideology.md)
 
 ### 第3篇 经济商业
 

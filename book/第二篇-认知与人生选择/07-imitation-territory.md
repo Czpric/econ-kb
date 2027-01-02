@@ -3,7 +3,7 @@ book: 开悟
 part_slug: ideology
 part: 认知与人生选择
 part_order: 2
-chapter: 8
+chapter: 7
 slug: imitation-territory
 title: 模仿、玩具与领地
 cards:

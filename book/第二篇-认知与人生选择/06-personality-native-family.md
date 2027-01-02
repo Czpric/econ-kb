@@ -3,7 +3,7 @@ book: 开悟
 part_slug: ideology
 part: 认知与人生选择
 part_order: 2
-chapter: 7
+chapter: 6
 slug: personality-native-family
 title: 人格与原生家庭：巨婴、圣母与偏执
 cards:

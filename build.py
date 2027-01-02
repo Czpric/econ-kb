@@ -25,6 +25,9 @@ EDGES = LIVE_EDGES + NOTE_EDGES + NOTE2_EDGES + NEWS_EDGES + AUDIO2_EDGES
 DB_PATH = HERE / "econ_kb.db"
 SCHEMA_PATH = HERE / "schema.sql"
 
+# 不归属任何专题章节的全局实体：主播身份与四场直播总览保留在知识索引与图谱中。
+GLOBAL_NODE_SLUGS = {"person-yuan-tiangang", "livestream-worldview"}
+
 
 def build(db_path: Path = DB_PATH) -> None:
     if db_path.exists():
@@ -118,7 +121,7 @@ def build(db_path: Path = DB_PATH) -> None:
                     "INSERT INTO node_topics (node_id, section_id, position) VALUES (?,?,?)",
                     (node_ids[slug], section_id, c_order),
                 )
-    missing = [slug for slug in node_ids if slug not in assigned]
+    missing = [slug for slug in node_ids if slug not in assigned and slug not in GLOBAL_NODE_SLUGS]
     if missing:
         raise SystemExit("以下卡片尚未归入任何主题: " + ", ".join(missing))
 

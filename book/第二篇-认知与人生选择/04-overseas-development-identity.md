@@ -3,7 +3,7 @@ book: 开悟
 part_slug: ideology
 part: 认知与人生选择
 part_order: 2
-chapter: 5
+chapter: 4
 slug: overseas-development-identity
 title: 海外发展与身份规划
 cards:

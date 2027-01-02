@@ -54,6 +54,7 @@ TOPICS = [
                 summary="编者用袁天罡K的『信用』框架，对照 2026-12-22 黄仁勋与英伟达的新闻：个人信用、AI 资本开支、反垄断与 AI 泡沫警告同时被市场定价。",
                 cards=[
                     "case-huang-return",
+                    "person-huang-renxun",
                     "claim-huang-credit-risk",
                     "claim-ai-capex-credit",
                     "claim-huang-antitrust-risk",
@@ -67,18 +68,9 @@ TOPICS = [
         slug="ideology",
         title="认知与人生选择",
         subtitle="世界观 · 认知判断 · 人生选择",
-        description="主播袁天罡K如何看世界、做判断、做选择：从人物身份与 AI/意识判断，到信息差、教育认知、社会观察与思维批判，再到海外发展、身份规划、身体精力、人格与代际，以及第二批笔记中的情绪应激、教育与意识形态。",
-        logic="人物总览 → AI 与传承 → 认知与教育 → 社会观察 → 海外发展与身份规划 → 身体与精力 → 人格与原生家庭 → 模仿与领地 → 强弱与两性 → 父母与代际 → 情绪应激与童年 → 教育、阶级与意识形态",
+        description="主播袁天罡K如何看世界、做判断、做选择：从 AI、意识与传承，到信息差、教育认知、社会观察与思维批判，再到海外发展、身份规划、身体精力、人格与代际，以及第二批笔记中的情绪应激、教育与意识形态。",
+        logic="AI 与传承 → 认知与教育 → 社会观察 → 海外发展与身份规划 → 身体与精力 → 人格与原生家庭 → 模仿与领地 → 强弱与两性 → 父母与代际 → 情绪应激与童年 → 教育、阶级与意识形态",
         sections=[
-            dict(
-                title="人物关系与总览：谁在说话、谁不是主播",
-                summary="先厘清主播袁天罡K与『黄老板』黄仁勋的身份，再看四场直播共享的叙事结构。",
-                cards=[
-                    "livestream-worldview",
-                    "person-yuan-tiangang",
-                    "person-huang-renxun",
-                ],
-            ),
             dict(
                 title="AI、意识与传承",
                 summary="AI 不只是工具，而是被讲者视为已介入意识、正在实体化的存在；因此传承必须与 AI 隔离。",

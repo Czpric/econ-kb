@@ -3,7 +3,7 @@ book: 开悟
 part_slug: ideology
 part: 认知与人生选择
 part_order: 2
-chapter: 3
+chapter: 2
 slug: cognition-education-information-gap
 title: 认知、教育与信息差
 cards:

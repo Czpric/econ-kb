@@ -3,7 +3,7 @@ book: 开悟
 part_slug: ideology
 part: 认知与人生选择
 part_order: 2
-chapter: 6
+chapter: 5
 slug: body-energy-management
 title: 身体与精力管理
 cards:

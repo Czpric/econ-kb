@@ -3,7 +3,7 @@ book: 开悟
 part_slug: ideology
 part: 认知与人生选择
 part_order: 2
-chapter: 10
+chapter: 9
 slug: parents-filial-generation
 title: 父母、孝顺与代际
 cards:

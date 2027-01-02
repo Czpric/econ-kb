@@ -3,7 +3,7 @@ book: 开悟
 part_slug: ideology
 part: 认知与人生选择
 part_order: 2
-chapter: 4
+chapter: 3
 slug: social-observation-thinking
 title: 社会观察与思维批判
 cards:

@@ -3,7 +3,7 @@ book: 开悟
 part_slug: ideology
 part: 认知与人生选择
 part_order: 2
-chapter: 2
+chapter: 1
 slug: ai-consciousness-inheritance
 title: AI、意识与传承
 cards:

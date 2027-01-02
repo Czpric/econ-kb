@@ -3,7 +3,7 @@ book: 开悟
 part_slug: ideology
 part: 认知与人生选择
 part_order: 2
-chapter: 12
+chapter: 11
 slug: education-class-ideology
 title: 教育、阶级与意识形态
 cards:

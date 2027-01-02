@@ -3,7 +3,7 @@ book: 开悟
 part_slug: ideology
 part: 认知与人生选择
 part_order: 2
-chapter: 9
+chapter: 8
 slug: strength-gender-boundary
 title: 强弱、两性与边界
 cards:

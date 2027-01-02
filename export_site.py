@@ -262,7 +262,7 @@ def build_payloads(db_path: Path = DB_PATH):
     chapter_count = sum(len(p["chapters"]) for p in book_parts)
 
     meta = {
-        "title": "经济人知识库",
+        "title": "KairoTrek",
         "exported_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "node_count": len(nodes),
         "edge_count": len(edges),

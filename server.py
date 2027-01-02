@@ -18,7 +18,7 @@ DOCS_DIR = HERE / "docs"
 INDEX_DATA, LIBRARY_DATA, SEARCH_DATA, CHAPTER_FILES, META = build_payloads()
 
 app = FastAPI(
-    title="经济人知识库",
+    title="KairoTrek",
     description="《开悟》个人知识库的 FastAPI 后端",
     version="1.0.0",
 )

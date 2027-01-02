@@ -1,4 +1,4 @@
-# 经济人知识库（econ-kb）
+# KairoTrek（econ-kb）
 
 按 **四个主题** 组织：
 

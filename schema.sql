@@ -1,4 +1,4 @@
--- 经济人知识库 schema v3 (SQLite 3, 含 FTS5 trigram 全文索引)
+-- KairoTrek schema v3 (SQLite 3, 含 FTS5 trigram 全文索引)
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS meta (

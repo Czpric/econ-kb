@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""经济人知识库查询 CLI。用法: python3 kb.py --help"""
+"""KairoTrek 查询 CLI。用法: python3 kb.py --help"""
 import argparse
 import json
 import os
@@ -248,7 +248,7 @@ def cmd_stats(args):
 
 
 def main():
-    p = argparse.ArgumentParser(description="经济人知识库 CLI")
+    p = argparse.ArgumentParser(description="KairoTrek CLI")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("search", help="全文/别名/标签检索")

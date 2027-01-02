@@ -333,7 +333,7 @@
     els.searchView.hidden = true;
     renderToc();
     lastListHash = '#/';
-    document.title = '经济人知识库 · 开悟';
+    document.title = 'KairoTrek · 开悟';
     updateSidebarActive();
   }
 
@@ -368,7 +368,7 @@
     els.appendixView.hidden = true;
     els.searchView.hidden = true;
     lastListHash = `#/part/${part.slug}`;
-    document.title = `${part.title} · 开悟`;
+    document.title = `${part.title} · KairoTrek`;
     resetScroll();
     updateSidebarActive();
   }
@@ -407,7 +407,7 @@
     els.appendixView.hidden = true;
     els.searchView.hidden = true;
     lastListHash = `#/chapter/${chapter.slug}`;
-    document.title = `${chapter.title} · 开悟`;
+    document.title = `${chapter.title} · KairoTrek`;
     resetScroll();
     updateSidebarActive();
     let body;
@@ -509,7 +509,7 @@
     els.appendixView.hidden = false;
     els.searchView.hidden = true;
     lastListHash = '#/appendix';
-    document.title = '知识索引 · 开悟';
+    document.title = '知识索引 · KairoTrek';
     resetScroll();
     updateSidebarActive();
   }
@@ -527,7 +527,7 @@
     els.appendixView.hidden = false;
     els.searchView.hidden = true;
     lastListHash = '#/appendix';
-    document.title = '知识索引 · 开悟';
+    document.title = '知识索引 · KairoTrek';
     resetScroll();
   }
 
@@ -574,7 +574,7 @@
     els.chapterView.hidden = true;
     els.appendixView.hidden = true;
     els.searchView.hidden = false;
-    document.title = `搜索：${q} · 开悟`;
+    document.title = `搜索：${q} · KairoTrek`;
     updateSidebarActive();
     try {
       await Promise.all([ensureLibrary(), ensureSearchIndex()]);
@@ -722,7 +722,7 @@
     const n = bySlug.get(slug);
     if (n) {
       els.detailPanel.innerHTML = detailHTML(n);
-      document.title = `${n.title} · 开悟`;
+      document.title = `${n.title} · KairoTrek`;
     } else {
       els.detailPanel.innerHTML = `
         <div class="detail-top">
@@ -730,7 +730,7 @@
           <button class="detail-close" type="button" data-close aria-label="关闭详情">×</button>
         </div>
         <div class="detail-body"><p class="empty">未找到知识记录：${esc(slug)}</p></div>`;
-      document.title = '未找到知识记录 · 开悟';
+      document.title = '未找到知识记录 · KairoTrek';
     }
     els.detail.classList.add('open');
     els.detail.setAttribute('aria-hidden', 'false');

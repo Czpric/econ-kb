@@ -20,7 +20,8 @@
     debt_total: '债务总额', consumer_debt: '四大板块债务', money_total: '货币总量',
     example_revenue: '计税示例', wes_cost: '认证费用', product: '产品', dose: '剂量',
     clearance_days: '清关周期', meaning: '含义', paid_users: '付费人数',
-    surcharge: '加价', shipping: '交付方式', quota: '名额', min_degree: '最低学历'
+    surcharge: '加价', shipping: '交付方式', quota: '名额', min_degree: '最低学历',
+    evidence: '证据等级', audio: '来源音频', report_id: '报告编号'
   };
 
   const state = { q: '', appendixPart: '', appendixChapter: '' };

@@ -171,6 +171,11 @@
   }
 
   const FONT_SIZES = ['sm', 'md', 'lg', 'xl'];
+  const SIDEBAR_COLLAPSED_KEY = 'econ-kb-sidebar-collapsed';
+  const SIDEBAR_TOPICS_KEY = 'econ-kb-sidebar-collapsed-topics';
+  const isMobileSidebar = () => (window.matchMedia
+    ? window.matchMedia('(max-width: 980px)').matches
+    : window.innerWidth <= 980);
 
   function setupFontSize() {
     const saved = localStorage.getItem('econ-kb-font-size');
@@ -189,21 +194,100 @@
 
   function renderSidebar() {
     if (!els.sidebarNav || !DATA.book) return;
-    const parts = DATA.book.parts.map((part) => `
-      <section class="sidebar-part">
-        <a class="sidebar-part-link" href="#/part/${encodeURIComponent(part.slug)}" data-topic-slug="${esc(part.slug)}">第 ${part.order} 篇 · ${esc(part.title)}</a>
+    const collapsed = getCollapsedTopics();
+    const parts = DATA.book.parts.map((part) => {
+      const isCollapsed = collapsed.has(part.slug);
+      return `
+      <section class="sidebar-part${isCollapsed ? ' collapsed' : ''}" data-section-topic="${esc(part.slug)}">
+        <div class="sidebar-part-row">
+          <button class="sidebar-disclosure" type="button" data-toggle-topic="${esc(part.slug)}" aria-expanded="${!isCollapsed}" aria-label="展开或收起 ${esc(part.title)}">
+            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.25 6 7.75l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <a class="sidebar-part-link" href="#/part/${encodeURIComponent(part.slug)}" data-topic-slug="${esc(part.slug)}">第 ${part.order} 篇 · ${esc(part.title)}</a>
+        </div>
         <ol class="sidebar-chapters">
           ${part.chapters.map((c) => `
             <li><a class="sidebar-chapter-link" href="#/chapter/${encodeURIComponent(c.slug)}" data-chapter-slug="${esc(c.slug)}">
               <span class="sidebar-chapter-num">${pad2(c.number)}</span><span>${esc(c.title)}</span>
             </a></li>`).join('')}
         </ol>
-      </section>`).join('');
+      </section>`;
+    }).join('');
     els.sidebarNav.innerHTML = `
       <a class="sidebar-link" href="#/" data-sidebar="home">首页</a>
       <a class="sidebar-link" href="#/appendix" data-sidebar="appendix">知识索引</a>
-      <div class="sidebar-heading">知识专题</div>
+      <div class="sidebar-heading-row">
+        <span class="sidebar-heading">知识专题</span>
+        <button class="sidebar-collapse-all" id="sidebarCollapseAll" type="button">收起</button>
+      </div>
       ${parts}`;
+    updateSidebarCollapseAllLabel();
+  }
+
+  function getCollapsedTopics() {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(SIDEBAR_TOPICS_KEY) || '[]'));
+    } catch (err) {
+      return new Set();
+    }
+  }
+
+  function saveCollapsedTopics(set) {
+    try {
+      localStorage.setItem(SIDEBAR_TOPICS_KEY, JSON.stringify([...set]));
+    } catch (err) {}
+  }
+
+  function updateSidebarCollapseAllLabel() {
+    if (!els.sidebarNav) return;
+    const button = $('#sidebarCollapseAll', els.sidebarNav);
+    if (!button) return;
+    const sections = [...els.sidebarNav.querySelectorAll('.sidebar-part')];
+    const allCollapsed = sections.length > 0 && sections.every((section) => section.classList.contains('collapsed'));
+    button.textContent = allCollapsed ? '展开' : '收起';
+    button.setAttribute('aria-label', allCollapsed ? '展开全部专题' : '收起全部专题');
+  }
+
+  function getTopicSection(slug) {
+    if (!els.sidebarNav) return null;
+    return [...els.sidebarNav.querySelectorAll('.sidebar-part')]
+      .find((section) => section.dataset.sectionTopic === slug) || null;
+  }
+
+  function setTopicCollapsed(slug, collapsed) {
+    const section = getTopicSection(slug);
+    if (!section) return;
+    section.classList.toggle('collapsed', collapsed);
+    const button = section.querySelector('[data-toggle-topic]');
+    if (button) button.setAttribute('aria-expanded', String(!collapsed));
+    const states = getCollapsedTopics();
+    if (collapsed) states.add(slug); else states.delete(slug);
+    saveCollapsedTopics(states);
+    updateSidebarCollapseAllLabel();
+  }
+
+  function toggleTopic(slug) {
+    const section = getTopicSection(slug);
+    if (!section) return;
+    setTopicCollapsed(slug, !section.classList.contains('collapsed'));
+  }
+
+  function toggleAllTopics() {
+    if (!els.sidebarNav) return;
+    const sections = [...els.sidebarNav.querySelectorAll('.sidebar-part')];
+    if (!sections.length) return;
+    const allCollapsed = sections.every((section) => section.classList.contains('collapsed'));
+    const states = getCollapsedTopics();
+    for (const section of sections) {
+      const slug = section.dataset.sectionTopic;
+      const shouldCollapse = !allCollapsed;
+      section.classList.toggle('collapsed', shouldCollapse);
+      const button = section.querySelector('[data-toggle-topic]');
+      if (button) button.setAttribute('aria-expanded', String(!shouldCollapse));
+      if (shouldCollapse) states.add(slug); else states.delete(slug);
+    }
+    saveCollapsedTopics(states);
+    updateSidebarCollapseAllLabel();
   }
 
   function updateSidebarActive() {
@@ -222,23 +306,72 @@
       const slug = decodeURIComponent(chapterMatch[1]);
       mark(`[data-chapter-slug="${slug}"]`);
       const info = chapterBySlug.get(slug);
-      if (info) mark(`[data-topic-slug="${info.part.slug}"]`);
+      if (info) {
+        mark(`[data-topic-slug="${info.part.slug}"]`);
+        setTopicCollapsed(info.part.slug, false);
+      }
       return;
     }
     const partMatch = hash.match(/^#\/(?:part|topic)\/(.+)$/);
-    if (partMatch) mark(`[data-topic-slug="${decodeURIComponent(partMatch[1])}"]`);
+    if (partMatch) {
+      const slug = decodeURIComponent(partMatch[1]);
+      mark(`[data-topic-slug="${slug}"]`);
+      setTopicCollapsed(slug, false);
+    }
+  }
+
+  function updateSidebarMenuButton() {
+    if (!els.menuBtn) return;
+    const mobile = isMobileSidebar();
+    const collapsed = !mobile && document.body.classList.contains('sidebar-collapsed');
+    const expanded = mobile ? document.body.classList.contains('sidebar-open') : !collapsed;
+    els.menuBtn.setAttribute('aria-expanded', String(expanded));
+    const label = mobile ? (expanded ? '关闭导航' : '打开导航') : (collapsed ? '显示目录' : '隐藏目录');
+    els.menuBtn.setAttribute('aria-label', label);
+    els.menuBtn.setAttribute('title', label);
   }
 
   function openSidebar() {
     document.body.classList.add('sidebar-open');
     if (els.sidebarOverlay) els.sidebarOverlay.hidden = false;
-    if (els.menuBtn) els.menuBtn.setAttribute('aria-expanded', 'true');
+    updateSidebarMenuButton();
   }
 
   function closeSidebar() {
     document.body.classList.remove('sidebar-open');
     if (els.sidebarOverlay) els.sidebarOverlay.hidden = true;
-    if (els.menuBtn) els.menuBtn.setAttribute('aria-expanded', 'false');
+    updateSidebarMenuButton();
+  }
+
+  function toggleSidebar() {
+    if (isMobileSidebar()) {
+      if (document.body.classList.contains('sidebar-open')) closeSidebar();
+      else openSidebar();
+      return;
+    }
+    const collapsed = document.body.classList.toggle('sidebar-collapsed');
+    try {
+      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, collapsed ? '1' : '0');
+    } catch (err) {}
+    updateSidebarMenuButton();
+  }
+
+  function setupSidebarCollapsed() {
+    try {
+      if (!isMobileSidebar() && localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1') {
+        document.body.classList.add('sidebar-collapsed');
+      }
+    } catch (err) {}
+    updateSidebarMenuButton();
+    if (window.matchMedia) {
+      const mq = window.matchMedia('(max-width: 980px)');
+      const onChange = () => {
+        closeSidebar();
+        updateSidebarMenuButton();
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    }
   }
 
   function indexBook() {
@@ -806,11 +939,21 @@
       const pick = flatChapters[Math.floor(Math.random() * flatChapters.length)];
       location.hash = `#/chapter/${encodeURIComponent(pick.chapter.slug)}`;
     });
-    if (els.menuBtn) els.menuBtn.addEventListener('click', openSidebar);
+    if (els.menuBtn) els.menuBtn.addEventListener('click', toggleSidebar);
     if (els.sidebarClose) els.sidebarClose.addEventListener('click', closeSidebar);
     if (els.sidebarOverlay) els.sidebarOverlay.addEventListener('click', closeSidebar);
     if (els.sidebarNav) {
       els.sidebarNav.addEventListener('click', (ev) => {
+        const allToggle = ev.target.closest('#sidebarCollapseAll');
+        if (allToggle) {
+          toggleAllTopics();
+          return;
+        }
+        const topicToggle = ev.target.closest('[data-toggle-topic]');
+        if (topicToggle) {
+          toggleTopic(topicToggle.dataset.toggleTopic);
+          return;
+        }
         if (ev.target.closest('a')) {
           if (state.q) clearSearchState();
           closeSidebar();
@@ -878,6 +1021,7 @@
     renderStats();
     renderToc();
     renderSidebar();
+    setupSidebarCollapsed();
     bindEvents();
     route();
   }

@@ -2585,3 +2585,89 @@ html[data-theme="dark"] .t-service { --tc: #ff9f0a; --tbg: rgba(255, 159, 10, .1
     font-size: 14px;
   }
 }
+
+/* Sidebar disclosure / collapsible directory */
+.sidebar-part-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.sidebar-disclosure {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.sidebar-disclosure:hover {
+  background: rgba(118, 118, 128, .12);
+  color: var(--ink);
+}
+
+.sidebar-disclosure svg {
+  transition: transform .15s ease;
+}
+
+.sidebar-part-row .sidebar-part-link {
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar-part.collapsed .sidebar-disclosure svg {
+  transform: rotate(-90deg);
+}
+
+.sidebar-part.collapsed .sidebar-chapters {
+  display: none;
+}
+
+.sidebar-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 18px 10px 6px;
+}
+
+.sidebar-heading-row .sidebar-heading {
+  margin: 0;
+}
+
+.sidebar-collapse-all {
+  padding: 2px 5px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--accent);
+  font-family: var(--sans);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.sidebar-collapse-all:hover {
+  background: var(--accent-soft);
+}
+
+/* The toolbar button toggles the desktop sidebar as well. */
+.menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (min-width: 981px) {
+  body.sidebar-collapsed .app-shell {
+    grid-template-columns: 1fr;
+  }
+  body.sidebar-collapsed .site-sidebar {
+    display: none;
+  }
+}

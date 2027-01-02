@@ -1421,6 +1421,10 @@ body {
   letter-spacing: -.015em;
 }
 
+.site-sidebar .brand-text strong {
+  font-size: 16px;
+}
+
 .brand-text small {
   margin-top: 2px;
   font-size: 10px;
@@ -2569,5 +2573,15 @@ html[data-theme="dark"] .t-service { --tc: #ff9f0a; --tbg: rgba(255, 159, 10, .1
   }
   .detail-panel {
     width: 100%;
+  }
+}
+
+/* Brand is wordmark-only: never hide KairoTrek on small screens. */
+@media (max-width: 560px) {
+  .mobile-brand .brand-text {
+    display: block;
+  }
+  .mobile-brand .brand-text strong {
+    font-size: 14px;
   }
 }
